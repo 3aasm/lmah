@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lmah - ل͛م͛ه͛ | منصة الألعاب</title>
+    <!-- خط Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- المتغيرات والتصميم الأساسي --- */
+        :root {
+            /* الألوان الأساسية - الوضع الداكن الافتراضي */
+            --primary: #00f2ea;
+            --primary-dim: rgba(0, 242, 234, 0.1);
+            --accent: #ff0050;
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.2);
+            --text-main: #ffffff;
+            --text-secondary: #a0a0c0;
+            --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --radius-main: 24px;
+            --radius-sm: 12px;
+            --header-height: 70px;
+            --nav-height: 70px;
+        }
+
+        body.light-mode {
+            --primary: #4f46e5;
+            --primary-dim: rgba(79, 70, 229, 0.1);
+            --accent: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-highlight: rgba(255, 255, 255, 0.8);
+            --text-main: #1f2937;
+            --text-secondary: #6b7280;
+            --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed; /* تثبيت الخلفية */
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden; /* لمنع التمرير في الخلفية */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        /* --- تأثير المطر --- */
+        .rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .rain-drop {
+            position: absolute;
+            background: linear-gradient(to bottom, transparent, var(--primary));
+            width: 2px;
+            height: 15px;
+            bottom: 100%;
+            animation: fall linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(120vh); }
+        }
+
+        /* --- إطار الهاتف (حاوية التطبيق) --- */
+        .app-frame {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        /* جعل التطبيق ملء الشاشة على الجوال */
+        @media (max-width: 480px) {
+            .app-frame {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                border: none;
+            }
+        }
+
+        /* --- الرأس (Header) --- */
+        .app-header {
+            padding: 15px 20px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(92, 224, 199, 0.3);
+        }
+
+        .header-actions button {
+            background: var(--glass-highlight);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .header-actions button:hover {
+            background: var(--primary);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(92, 224, 199, 0.4);
+        }
+
+        /* --- المحتوى الرئيسي --- */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px;
+            padding-bottom: 90px; /* مساحة للنافبار السفلي */
+            scroll-behavior: smooth;
+        }
+        
+        /* إخفاء شريط التمرير */
+        .app-content::-webkit-scrollbar { display: none; }
+        .app-content { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* قسم الترحيب */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(92, 224, 199, 0.2), rgba(0, 0, 0, 0));
+            border: 1px solid var(--primary);
+            padding: 20px;
+            border-radius: var(--radius-main);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(92,224,199,0.1) 0%, transparent 70%);
+            animation: rotateBg 10s linear infinite;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card h2 { font-size: 1.5rem; margin-bottom: 5px; }
+        .welcome-card p { font-size: 0.9rem; color: var(--text-secondary); }
+
+        /* الأقسام والعناوين */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* --- شريط التصنيفات (Categories) --- */
+        .categories-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .categories-scroll::-webkit-scrollbar { display: none; }
+
+        .category-pill {
+            padding: 8px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+
+        .category-pill.active, .category-pill:hover {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* --- شبكة الألعاب --- */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            min-height: 200px; /* لمنع القفز عند التحميل */
+        }
+
+        .game-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: var(--glass-highlight);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            z-index: 5;
+            transition: 0.3s;
+        }
+        
+        .fav-btn:hover { transform: scale(1.2); }
+        .fav-btn.active { color: var(--accent); }
+
+        .game-icon-box {
+            width: 60px;
+            height: 60px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 1.8rem;
+            color: var(--primary);
+            transition: 0.3s;
+        }
+
+        .game-card:hover .game-icon-box {
+            background: var(--primary);
+            color: #000;
+            transform: rotate(10deg);
+        }
+
+        .game-card h3 { font-size: 1rem; margin-bottom: 4px; }
+        .game-card p { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* قسم "مميز" (سلايدر أفقي) */
+        .featured-scroll {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            scrollbar-width: none; /* Firefox */
+        }
+        .featured-scroll::-webkit-scrollbar { display: none; }
+
+        .featured-item {
+            min-width: 240px;
+            background: var(--glass-bg);
+            border-radius: var(--radius-main);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--glass-border);
+            text-decoration: none;
+            color: var(--text-main);
+            transition: 0.3s;
+        }
+        
+        .featured-item:hover { transform: translateX(-5px); background: var(--glass-highlight); }
+        .featured-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: #333; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .featured-info h4 { font-size: 1rem; color: var(--primary); margin-bottom: 2px; }
+        .featured-info span { font-size: 0.8rem; color: var(--text-secondary); }
+
+        /* --- القائمة السفلية (Bottom Nav) --- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 65px;
+            background: rgba(20, 20, 30, 0.85); /* خلفية داكنة للتباين */
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 50;
+        }
+
+        .nav-item {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            position: relative;
+            padding: 10px;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active { color: var(--primary); transform: translateY(-2px); }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        .nav-item span { font-size: 0.7rem; font-weight: 600; }
+
+        /* --- النوافذ المنبثقة (Modals) --- */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* تظهر من الأسفل */
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-sheet {
+            width: 100%;
+            background: #1a1a2e; /* لون ثابت لضمان القراءة */
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            padding: 25px;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+            max-height: 85vh;
+            overflow-y: auto;
+            border-top: 1px solid var(--glass-border);
+            position: relative;
+        }
+        
+        /* تكييف لون الخلفية للمودال بناء على الثيم */
+        body.light-mode .modal-sheet { background: #ffffff; }
+
+        .modal-overlay.active .modal-sheet { transform: translateY(0); }
+
+        .modal-drag-handle {
+            width: 50px;
+            height: 5px;
+            background: var(--text-secondary);
+            border-radius: 5px;
+            margin: 0 auto 20px;
+            opacity: 0.3;
+        }
+
+        .modal-title { font-size: 1.3rem; margin-bottom: 20px; text-align: center; color: var(--primary); }
+
+        /* حقول الإدخال */
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-secondary); }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.05);
+            color: var(--text-main);
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--primary); background: rgba(0,0,0,0.02); }
+
+        /* نتائج البحث */
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid var(--glass-border);
+            text-decoration: none;
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .search-result-icon {
+            width: 40px; height: 40px;
+            background: var(--primary-dim);
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .search-result-info h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .search-result-info p { font-size: 0.75rem; color: var(--text-secondary); }
+
+
+        /* الأزرار */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #000; /* نص أسود للتباين */
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(92, 224, 199, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(92, 224, 199, 0.5); }
+        
+        .btn-danger { background: var(--accent); color: white; margin-top: 10px; }
+
+        /* --- التبويبات داخل المودال --- */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; background: rgba(0,0,0,0.1); padding: 5px; border-radius: 15px; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; border-radius: 10px; transition: 0.3s; }
+        .tab-btn.active { background: var(--primary); color: #000; font-weight: bold; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        /* أنيميشن */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes rotateBg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Toast Notification */
+        .toast {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+            z-index: 200;
+            white-space: nowrap;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .empty-state {
+            grid-column: span 2;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* مساعدة التصفح */
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <!-- خلفية المطر -->
+    <div class="rain-container" id="rain-container"></div>
+    <audio id="rain-audio" loop></audio>
+
+    <!-- إطار التطبيق -->
+    <div class="app-frame">
+        
+        <!-- الرأس -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fas fa-gamepad" style="color: var(--primary); font-size: 1.5rem;"></i>
+                <h1>Lmah</h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-btn"><i class="fas fa-moon"></i></button>
+                <button id="rain-btn"><i class="fas fa-cloud-rain"></i></button>
+                <button id="profile-btn"><i class="far fa-user"></i></button>
+            </div>
+        </header>
+
+        <!-- المحتوى -->
+        <main class="app-content">
+            
+            <!-- بطاقة الترحيب -->
+            <div class="welcome-card">
+                <div class="welcome-content">
+                    <h2 id="greeting-text">حياك الله، يا زائر 👋</h2>
+                    <p>أجواء الشرقية تحتاج لعبة رايقة، اختر واستمتع!</p>
+                </div>
+            </div>
+
+            <!-- المميز -->
+            <div class="section-title">
+                <i class="fas fa-star" style="color: gold;"></i> جديدنا
+            </div>
+            <div class="featured-scroll">
+                <a href="#" class="featured-item" onclick="showToast('قريباً... نعمل على تطويرها', 'info')">
+                    <div class="featured-img" style="background: linear-gradient(45deg, #ff6b6b, #ee5253);">
+                        <i class="fas fa-crown" style="color:white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div class="featured-info">
+                        <h4>بطولة البلوت</h4>
+                        <span>تحدي أونلاين</span>
+                    </div>
+                </a>
+                <a href="#" class="featured-item" onclick="showToast('قريباً... انتظرونا', 'info')">
+                    <div class="featured-img" style="background: linear-gradient(45deg, #4834d4, #686de0);">
+                        <i class="fas fa-car" style="color:white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div class="featured-info">
+                        <h4>سباق النيون</h4>
+                        <span>لعبة سيارات</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- قائمة الألعاب وتصفيتها -->
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-th-large"></i> الألعاب
+                </div>
+            </div>
+
+            <!-- شريط التصنيفات -->
+            <div class="categories-scroll" id="categories-container">
+                <div class="category-pill active" onclick="filterGames('all', this)">الكل</div>
+                <div class="category-pill" onclick="filterGames('favorite', this)">المفضلة ❤️</div>
+                <div class="category-pill" onclick="filterGames('classic', this)">كلاسيك</div>
+                <div class="category-pill" onclick="filterGames('puzzle', this)">أحاجي</div>
+                <div class="category-pill" onclick="filterGames('group', this)">جماعية</div>
+            </div>
+
+            <!-- شبكة الألعاب (يتم تعبئتها بواسطة JS) -->
+            <div class="games-grid" id="games-grid">
+                <!-- Games will be injected here -->
+            </div>
+
+            <br><br> <!-- مساحة إضافية -->
+        </main>
+
+        <!-- النافبار السفلي -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navigate('home')">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </button>
+            <button class="nav-item" onclick="openSearch()">
+                <i class="fas fa-search"></i>
+                <span>بحث</span>
+            </button>
+            <button class="nav-item" onclick="openAbout()">
+                <i class="fas fa-info-circle"></i>
+                <span>عن الموقع</span>
+            </button>
+        </nav>
+
+        <!-- تنبيه Toast -->
+        <div id="toast" class="toast">
+            <i class="fas fa-check-circle" style="color: var(--primary);"></i>
+            <span id="toast-msg">تم الحفظ بنجاح</span>
+        </div>
+
+        <!-- مودال الملف الشخصي -->
+        <div class="modal-overlay" id="profile-modal">
+            <div class="modal-sheet">
+                <div class="modal-drag-handle" onclick="closeModal('profile-modal')"></div>
+                <h3 class="modal-title">الملف الشخصي</h3>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('account')">حسابي</button>
+                    <button class="tab-btn" onclick="switchTab('stats')">المفضلة</button>
+                </div>
+
+                <!-- تبويب الحساب -->
+                <div id="tab-account" class="tab-content active">
+                    <div class="input-group">
+                        <label>اسمك المستعار</label>
+                        <input type="text" id="username-input" placeholder="اكتب اسمك...">
+                    </div>
+                    <div class="input-group">
+                        <label>صوت المطر المفضل</label>
+                        <select id="rain-sound-select">
+                            <option value="https://assets.mixkit.co/sfx/preview/mixkit-rain-ambience-239.mp3">مطر هادئ</option>
+                            <option value="https://assets.mixkit.co/sfx/preview/mixkit-heavy-storm-with-thunder-and-rain-1292.mp3">عاصفة رعدية</option>
+                            <option value="https://assets.mixkit.co/sfx/preview/mixkit-sea-waves-with-birds-2292.mp3">أمواج البحر</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="saveProfile()">حفظ التغييرات</button>
+                    <button class="btn-primary btn-danger" onclick="logout()">إعادة ضبط البيانات</button>
+                </div>
+
+                <!-- تبويب الإحصائيات (تحول إلى المفضلة المختصرة) -->
+                <div id="tab-stats" class="tab-content">
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-heart" style="font-size: 3rem; color: var(--accent); margin-bottom: 10px;"></i>
+                        <h3>ألعابك المفضلة</h3>
+                        <p id="fav-count" style="color: var(--text-secondary); margin-bottom: 15px;">0 ألعاب</p>
+                        <button class="btn-primary" onclick="closeModal('profile-modal'); filterGames('favorite', document.querySelectorAll('.category-pill')[1]);">عرض المفضلة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- مودال البحث -->
+        <div class="modal-overlay" id="search-modal">
+            <div class="modal-sheet">
+                <div class="modal-drag-handle" onclick="closeModal('search-modal')"></div>
+                <h3 class="modal-title">البحث عن لعبة</h3>
+                <div class="input-group">
+                    <input type="text" id="search-input" placeholder="اكتب اسم اللعبة..." onkeyup="performSearch(this.value)" autofocus>
+                </div>
+                <div id="search-results" style="min-height: 100px;">
+                    <p style="text-align: center; color: var(--text-secondary); margin-top: 20px;">اكتب شيئاً للبحث...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- مودال عن الموقع -->
+        <div class="modal-overlay" id="about-modal">
+            <div class="modal-sheet">
+                <div class="modal-drag-handle" onclick="closeModal('about-modal')"></div>
+                <h3 class="modal-title">عن ل͛م͛ه͛</h3>
+                <div style="text-align: center; line-height: 1.8;">
+                    <p>منصة ألعاب بسيطة صُممت بحب لأهل الشرقية.</p>
+                    <p style="margin-top: 10px; color: var(--text-secondary);">المطور: المعتصم الطوقي</p>
+                    <p style="margin-top: 5px; color: var(--text-secondary);">الإصدار: 2.1 (Enhanced)</p>
+                    <div style="margin-top: 20px;">
+                        <a href="https://www.instagram.com/ti.1k/" target="_blank" style="color: var(--accent); font-size: 1.5rem;"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- قاعدة بيانات الألعاب (Games Database) --- */
+        const gamesData = [
+            {
+                id: 'xo',
+                title: 'X O',
+                desc: 'الكلاسيكية التي لا تموت',
+                icon: 'fas fa-times',
+                category: 'classic',
+                url: 'tic-tac-toe.html'
+            },
+            {
+                id: 'bra-salfa',
+                title: 'برا السالفة',
+                desc: 'اكتشف المخادع بينكم',
+                icon: 'fas fa-users-slash',
+                category: 'group',
+                url: 'bra-el-salfa.html'
+            },
+            {
+                id: 'snake',
+                title: 'الثعبان',
+                desc: 'لعبة الطيبين والزمن الجميل',
+                icon: 'fas fa-worm',
+                category: 'classic',
+                url: 'snake.html'
+            },
+            {
+                id: 'puzzle',
+                title: 'ألغاز',
+                desc: 'اختبر ذكاءك وسرعة بديهتك',
+                icon: 'fas fa-puzzle-piece',
+                category: 'puzzle',
+                url: 'puzzle-game.html'
+            },
+            {
+                id: 'memory',
+                title: 'الذاكرة',
+                desc: 'نشط عقلك واحفظ الأماكن',
+                icon: 'fas fa-brain',
+                category: 'puzzle',
+                url: '#' // Placeholder
+            },
+            {
+                id: 'tetris',
+                title: 'المكعبات',
+                desc: 'رتب المكعبات قبل فوات الأوان',
+                icon: 'fas fa-cubes',
+                category: 'classic',
+                url: '#' // Placeholder
+            }
+        ];
+
+        /* --- المنطق البرمجي (JavaScript Logic) --- */
+        
+        // المتغيرات العامة
+        const rainContainer = document.getElementById('rain-container');
+        const rainAudio = document.getElementById('rain-audio');
+        let isRainOn = false;
+        let isDarkMode = true;
+        
+        // بيانات المستخدم الافتراضية
+        let userData = {
+            username: "زائر",
+            theme: "dark",
+            rainSoundUrl: "https://assets.mixkit.co/sfx/preview/mixkit-rain-ambience-239.mp3",
+            rainEnabled: false,
+            favorites: [] // لتخزين معرفات الألعاب المفضلة
+        };
+
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            initRain();
+            renderGames('all'); // عرض جميع الألعاب
+            updateUI();
+        });
+
+        /* --- إدارة البيانات (Local Storage) --- */
+        function loadUserData() {
+            const saved = localStorage.getItem('lmah_v2_data');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                // دمج البيانات المحفوظة مع الافتراضية لضمان وجود حقل favorites
+                userData = { ...userData, ...parsed };
+                
+                applyTheme(userData.theme);
+                rainAudio.src = userData.rainSoundUrl;
+                if(userData.rainEnabled) toggleRain(true);
+            }
+        }
+
+        function saveUserData() {
+            localStorage.setItem('lmah_v2_data', JSON.stringify(userData));
+        }
+
+        /* --- واجهة المستخدم --- */
+        function updateUI() {
+            document.getElementById('greeting-text').innerHTML = `حياك الله، ${userData.username} 👋`;
+            document.getElementById('username-input').value = userData.username;
+            document.getElementById('rain-sound-select').value = userData.rainSoundUrl;
+            document.getElementById('fav-count').innerText = `${userData.favorites.length} ألعاب`;
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const icon = toast.querySelector('i');
+            
+            toastMsg.textContent = msg;
+            
+            if(type === 'info') {
+                icon.className = 'fas fa-info-circle';
+                icon.style.color = 'var(--primary)';
+            } else if (type === 'love') {
+                icon.className = 'fas fa-heart';
+                icon.style.color = 'var(--accent)';
+            } else {
+                icon.className = 'fas fa-check-circle';
+                icon.style.color = 'var(--primary)';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        /* --- منطق عرض الألعاب (Game Rendering) --- */
+        function renderGames(filter = 'all') {
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = '';
+
+            let filteredGames = gamesData;
+
+            if (filter === 'favorite') {
+                filteredGames = gamesData.filter(g => userData.favorites.includes(g.id));
+            } else if (filter !== 'all') {
+                filteredGames = gamesData.filter(g => g.category === filter);
+            }
+
+            if (filteredGames.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="far fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>لا توجد ألعاب هنا حالياً</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredGames.forEach(game => {
+                const isFav = userData.favorites.includes(game.id);
+                const card = document.createElement('a');
+                card.className = 'game-card';
+                card.href = game.url;
+                if (game.url === '#') card.onclick = (e) => { e.preventDefault(); showToast('قريباً...', 'info'); };
+                
+                card.innerHTML = `
+                    <div class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(event, '${game.id}')">
+                        <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                    </div>
+                    <div class="game-icon-box">
+                        <i class="${game.icon}"></i>
+                    </div>
+                    <h3>${game.title}</h3>
+                    <p>${game.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterGames(category, element) {
+            // تحديث الأزرار
+            document.querySelectorAll('.category-pill').forEach(el => el.classList.remove('active'));
+            if(element) element.classList.add('active');
+            
+            renderGames(category);
+        }
+
+        function toggleFavorite(event, gameId) {
+            event.preventDefault(); // منع فتح اللعبة عند الضغط على القلب
+            event.stopPropagation();
+            
+            const index = userData.favorites.indexOf(gameId);
+            if (index === -1) {
+                userData.favorites.push(gameId);
+                showToast('تمت الإضافة للمفضلة', 'love');
+            } else {
+                userData.favorites.splice(index, 1);
+                showToast('تمت الإزالة من المفضلة', 'info');
+            }
+            
+            saveUserData();
+            
+            // إعادة رسم الشبكة إذا كنا في صفحة المفضلة لإزالة العنصر فوراً
+            const activeFilter = document.querySelector('.category-pill.active').textContent;
+            if (activeFilter.includes('المفضلة')) {
+                renderGames('favorite');
+            } else {
+                // تحديث القلب فقط دون إعادة رسم كاملة لتجربة أسرع
+                const btn = event.currentTarget;
+                const icon = btn.querySelector('i');
+                btn.classList.toggle('active');
+                icon.classList.toggle('fas');
+                icon.classList.toggle('far');
+            }
+            updateUI();
+        }
+
+        /* --- منطق البحث (Search Logic) --- */
+        function openSearch() { 
+            openModal('search-modal'); 
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+        }
+
+        function performSearch(query) {
+            const resultsContainer = document.getElementById('search-results');
+            const cleanQuery = query.trim().toLowerCase();
+
+            if (cleanQuery.length === 0) {
+                resultsContainer.innerHTML = '<p style="text-align: center; color: var(--text-secondary); margin-top: 20px;">اكتب شيئاً للبحث...</p>';
+                return;
+            }
+
+            const results = gamesData.filter(game => 
+                game.title.includes(cleanQuery) || 
+                game.desc.includes(cleanQuery)
+            );
+
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="far fa-frown" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+                        <p>لم نعثر على "${query}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = '';
+            results.forEach(game => {
+                const item = document.createElement('a');
+                item.className = 'search-result-item';
+                item.href = game.url;
+                if(game.url === '#') item.onclick = (e) => { e.preventDefault(); showToast('قريباً...', 'info'); };
+                
+                item.innerHTML = `
+                    <div class="search-result-icon">
+                        <i class="${game.icon}"></i>
+                    </div>
+                    <div class="search-result-info">
+                        <h4>${game.title}</h4>
+                        <p>${game.desc}</p>
+                    </div>
+                `;
+                resultsContainer.appendChild(item);
+            });
+        }
+
+        /* --- الثيم (Dark/Light) --- */
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => {
+            const newTheme = isDarkMode ? 'light' : 'dark';
+            applyTheme(newTheme);
+            userData.theme = newTheme;
+            saveUserData();
+        });
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                isDarkMode = false;
+            } else {
+                document.body.classList.remove('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                isDarkMode = true;
+            }
+        }
+
+        /* --- نظام المطر (Optimized Rain) --- */
+        const rainBtn = document.getElementById('rain-btn');
+        rainBtn.addEventListener('click', () => toggleRain());
+
+        function initRain() {
+            for (let i = 0; i < 40; i++) {
+                const drop = document.createElement('div');
+                drop.classList.add('rain-drop');
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+                drop.style.animationDelay = Math.random() * 2 + 's';
+                rainContainer.appendChild(drop);
+            }
+            rainContainer.style.display = 'none';
+        }
+
+        function toggleRain(forceState = null) {
+            const shouldPlay = forceState !== null ? forceState : !isRainOn;
+            
+            if (shouldPlay) {
+                rainContainer.style.display = 'block';
+                rainAudio.play().catch(e => console.log("Audio requires interaction"));
+                rainBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                rainBtn.style.color = 'var(--primary)';
+                isRainOn = true;
+            } else {
+                rainContainer.style.display = 'none';
+                rainAudio.pause();
+                rainBtn.innerHTML = '<i class="fas fa-cloud-rain"></i>';
+                rainBtn.style.color = 'var(--text-main)';
+                isRainOn = false;
+            }
+            userData.rainEnabled = isRainOn;
+            if(forceState === null) saveUserData();
+        }
+
+        /* --- النوافذ المنبثقة (Modals) --- */
+        document.getElementById('profile-btn').addEventListener('click', () => openModal('profile-modal'));
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModal(overlay.id);
+            });
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        /* --- وظائف الملف الشخصي --- */
+        function saveProfile() {
+            const newName = document.getElementById('username-input').value.trim();
+            const newSound = document.getElementById('rain-sound-select').value;
+            
+            if (newName) userData.username = newName;
+            userData.rainSoundUrl = newSound;
+            rainAudio.src = newSound;
+            if (isRainOn) rainAudio.play();
+            
+            saveUserData();
+            updateUI();
+            closeModal('profile-modal');
+            showToast('تم حفظ التعديلات!');
+        }
+
+        function logout() {
+            if(confirm('هل أنت متأكد من إعادة ضبط كل البيانات؟ ستفقد قائمة المفضلة.')) {
+                localStorage.removeItem('lmah_v2_data');
+                location.reload();
+            }
+        }
+
+        /* --- التنقل --- */
+        function openAbout() { openModal('about-modal'); }
+
+        function navigate(page) {
+            if(page === 'home') {
+                document.querySelector('.app-content').scrollTo(0,0);
+                // إعادة تعيين الفلتر للكل
+                filterGames('all', document.querySelector('.category-pill'));
+            }
+        }
+
+    </script>
+</body>
+</html>

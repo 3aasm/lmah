@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>برا السالفة | Lmah</title>
+    <!-- خط Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- نفس متغيرات التصميم الرئيسي للاتساق --- */
+        :root {
+            --primary: #00f2ea;
+            --primary-dim: rgba(0, 242, 234, 0.1);
+            --accent: #ff0050;
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.15);
+            --text-main: #ffffff;
+            --text-secondary: #a0a0c0;
+            --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --radius-main: 24px;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- إطار التطبيق --- */
+        .app-frame {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 480px) {
+            .app-frame {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                border: none;
+            }
+        }
+
+        /* --- الرأس (Header) --- */
+        .app-header {
+            padding: 0 20px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.1);
+            z-index: 20;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--glass-highlight);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: var(--primary); color: #000; }
+
+        .app-header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* --- المحتوى والشاشات --- */
+        .app-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex; /* Flexbox للتمركز */
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            scrollbar-width: none;
+        }
+        .screen::-webkit-scrollbar { display: none; }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* --- العناصر والبطاقات --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 25px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2.screen-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* أزرار وحقول الإدخال */
+        input, select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--primary); background: rgba(0,0,0,0.4); }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 242, 234, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 242, 234, 0.5); }
+        .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+            margin-top: 10px;
+            box-shadow: none;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.05); color: white; }
+
+        /* --- شبكة الفئات --- */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            padding-bottom: 20px;
+        }
+
+        .category-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .category-item:hover {
+            background: var(--primary-dim);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        .category-icon { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+        .category-name { font-size: 0.9rem; font-weight: 600; }
+
+        /* --- شاشة الدور (Role Reveal) --- */
+        .role-card {
+            width: 100%;
+            height: 300px;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.05), rgba(255,255,255,0.05) 10px, rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 20px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px dashed var(--glass-border);
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        
+        .role-content {
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .role-secret-text {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .role-placeholder-icon { font-size: 4rem; color: var(--text-secondary); margin-bottom: 15px; opacity: 0.5; }
+
+        /* --- شاشة التصويت والنتائج --- */
+        .vote-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .vote-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .vote-option:hover { background: rgba(255,255,255,0.05); }
+        .vote-option input { width: auto; margin: 0; margin-left: 10px; }
+        .vote-option.selected { border-color: var(--primary); background: var(--primary-dim); }
+
+        .scoreboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .scoreboard-item:last-child { border: none; }
+        .score-val { color: var(--primary); font-weight: bold; }
+
+        /* انيميشن */
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        /* مؤقت */
+        .timer-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 20px auto;
+            background: rgba(0,0,0,0.2);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.1);
+        }
+
+        .highlight-text { color: var(--primary); }
+        .danger-text { color: var(--accent); }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="app-frame">
+        <!-- الرأس -->
+        <header class="app-header">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+            <h1>برا السالفة 🕵️‍♂️</h1>
+            <div style="width: 40px;"></div> <!-- للحفاظ على التوازن -->
+        </header>
+
+        <main class="app-content">
+            
+            <!-- 1. شاشة اختيار الفئة -->
+            <div id="category-screen" class="screen active">
+                <div class="glass-card">
+                    <h2 class="screen-title">اختر الموضوع 🎭</h2>
+                    <p class="description">واحد منكم راح يكون "برا السالفة" وما يعرف وش الموضوع. اختر فئة للبدء!</p>
+                </div>
+                <div id="category-options" class="categories-grid">
+                    <!-- سيتم تعبئتها بالجافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- 2. شاشة الإعداد (عدد اللاعبين) -->
+            <div id="setup-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">كم عددكم؟ 👥</h2>
+                    <p class="description">اللعبة تحتاج من 3 إلى 6 لاعبين.</p>
+                    
+                    <form id="setup-form">
+                        <label style="display:block; text-align:right; margin-bottom:5px; font-size:0.9rem;">عدد اللاعبين</label>
+                        <select id="numPlayers">
+                            <option value="3">3 لاعبين</option>
+                            <option value="4">4 لاعبين</option>
+                            <option value="5">5 لاعبين</option>
+                            <option value="6">6 لاعبين</option>
+                        </select>
+                        <button type="submit" class="btn-main">التالي <i class="fas fa-chevron-left"></i></button>
+                    </form>
+                    <button class="btn-main btn-secondary" onclick="goBack('category-screen')">رجوع</button>
+                </div>
+            </div>
+
+            <!-- 3. شاشة الأسماء -->
+            <div id="names-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">عرفونا عليكم ✍️</h2>
+                    <p class="description">سجلوا أسماءكم عشان نعرف مين اللي فاز.</p>
+                    
+                    <form id="names-form">
+                        <div id="names-container"></div>
+                        <button type="submit" class="btn-main">بدء اللعبة <i class="fas fa-play"></i></button>
+                    </form>
+                    <button class="btn-main btn-secondary" onclick="goBack('setup-screen')">رجوع</button>
+                </div>
+            </div>
+
+            <!-- 4. شاشة كشف الأدوار -->
+            <div id="role-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">دورك يا <span id="role-player-name" class="highlight-text">...</span></h2>
+                    <p class="description">أعط الجوال للاعب المذكور اسمه، ثم اضغط "اكشف لي" ولا تخلي أحد يشوف!</p>
+                    
+                    <div class="role-card" id="role-display-area">
+                        <div class="role-content">
+                            <i class="fas fa-fingerprint role-placeholder-icon"></i>
+                            <div id="role-secret" class="role-secret-text"></div>
+                        </div>
+                    </div>
+
+                    <button id="reveal-role-btn" class="btn-main">اكشف لي الدور 👁️</button>
+                    <button id="next-role-btn" class="btn-main" style="display:none; background: var(--accent);">فهمت، اخفي الدور</button>
+                    <button id="back-to-names-btn" class="btn-main btn-secondary" style="margin-top:20px">إعادة توزيع</button>
+                </div>
+            </div>
+
+            <!-- 5. شاشة اللعب (التايمر) -->
+            <div id="game-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">وقت التحقيق 🔍</h2>
+                    <p id="turn-info" class="description">فلان يسأل فلان...</p>
+                    
+                    <div class="timer-circle">
+                        <span id="timer">02:00</span>
+                    </div>
+
+                    <button id="next-turn-btn" class="btn-main" style="margin-bottom:10px;">السؤال التالي <i class="fas fa-random"></i></button>
+                    <button id="add-time-btn" class="btn-main btn-secondary" style="margin-bottom:10px;">وقت إضافي (+30ث)</button>
+                    <button id="go-to-vote-btn" class="btn-main" style="background: var(--accent);">بدء التصويت 🗳️</button>
+                </div>
+            </div>
+
+            <!-- 6. شاشة التصويت -->
+            <div id="vote-collecting-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">من هو المخادع؟ 🤔</h2>
+                    <p class="description">التصويت لـ: <span id="voting-player-name" class="highlight-text">...</span></p>
+                    
+                    <form id="voting-form">
+                        <div id="vote-options-collect" class="vote-list"></div>
+                        <br>
+                        <button type="submit" class="btn-main">تأكيد التصويت ✅</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 7. شاشة النتائج -->
+            <div id="result-screen" class="screen">
+                <div class="glass-card">
+                    <h2 class="screen-title">النتيجة النهائية 🏁</h2>
+                    <div id="result-message" style="margin: 20px 0; font-size: 1.1rem; line-height: 1.6;"></div>
+                    
+                    <div style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 15px; text-align: right;">
+                        <h3 style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 10px;">لوحة النقاط</h3>
+                        <div id="score-content"></div>
+                    </div>
+
+                    <button id="next-round-btn" class="btn-main" style="margin-top: 20px;">جولة جديدة 🔄</button>
+                    <button id="restart-btn" class="btn-main btn-secondary">إنهاء اللعبة</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- الأصوات -->
+    <audio id="beep-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-simple-countdown-922.mp3"></audio>
+    <audio id="win-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"></audio>
+    <audio id="lose-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-player-losing-or-failing-2042.mp3"></audio>
+
+    <script>
+        /* --- منطق اللعبة (Game Logic) --- */
+        
+        // بيانات اللعبة
+        let numPlayers, chosenItem, liarIndex;
+        let players = [];
+        let scoreboard = {};
+        let round = 1;
+        let roleIndex = 0;
+        let gameTimer;
+        let timeRemaining = 120;
+        let currentTurnIndex = 0;
+        let votes = {};
+        let votingPlayerIndex = 0;
+
+        // الفئات (نفس البيانات الأصلية)
+        const categories = {
+            "أفلام": [
+                "إنترستيلر", "الجوكر", "باراسايت", "سيكاريو", "فايت كلوب", "ماد ماكس", "ذا دارك نايت", "العراب", "البريق", 
+                "المصفوفة", "حرب النجوم", "جومانجي", "تايتانيك", "فورست غامب", "قصة لعبة", "الأسد الملك", "الفيل الأزرق", 
+                "جون ويك", "هاري بوتر", "سبايدرمان", "لا لا لاند", "بلاك بانثر", "فروزن", "الجميلة والوحش", "علاء الدين"
+            ],
+            "أماكن": [
+                "باريس", "الأهرامات", "برج خليفة", "سور الصين", "مكة المكرمة", "شلالات نياجرا", "جبل فوجي", "تاج محل",
+                "البندقية", "البتراء", "جبل إيفرست", "الشفق القطبي", "المسجد الأقصى", "جزر المالديف", "برج إيفل",
+                "تمثال الحرية", "بيغ بن", "الربع الخالي", "نهر النيل", "البحر الميت", "غابة الأمازون", "طوكيو", "نيويورك", "الرياض"
+            ],
+            "شخصيات": [
+                "ابن بطوطة", "صلاح الدين", "عمر المختار", "نيلسون مانديلا", "ليوناردو دافنشي", "آينشتاين", "ستيف جوبز",
+                "بيكاسو", "سقراط", "غاندي", "نابليون", "شكسبير", "كليوباترا", "هتلر", "الملك سلمان", "محمد بن سلمان",
+                "الملك فيصل", "عمر بن الخطاب", "خالد بن الوليد", "إيلون ماسك", "بيل غيتس", "ميسي", "كريستيانو"
+            ],
+            "أكلات": [
+                "بيتزا", "سوشي", "شاورما", "برجر", "كبسة", "مندي", "فلافل", "كشري", "منسف", "مسخن", "باستا", "ستيك",
+                "سالمون", "برياني", "مسقعة", "محشي", "دونات", "بان كيك", "وافل", "كنافة", "بسبوسة", "لقيمات"
+            ],
+            "حيوانات": [
+                "أسد", "نمر", "فيل", "زرافة", "كنغر", "باندا", "ذئب", "ثعلب", "صقر", "نسر", "بطريق", "دلفين", "قرش",
+                "حوت", "تمساح", "ثعبان", "جمل", "حصان", "قطة", "كلب", "أرنب", "سنجاب", "غوريلا"
+            ],
+            "ألعاب": [
+                "ماينكرافت", "GTA", "فيفا", "فورتنايت", "كود", "ريد ديد", "أساسنز كريد", "ليج", "أوفرواتش", "ماريو",
+                "زيلدا", "بوكيمون", "ببجي", "ريزيدنت إيفل", "جود أوف وار", "ذا لاست أوف أس", "أنشارتد", "سايبر بانك", "روكيت ليج"
+            ]
+        };
+
+        const categoryIcons = {
+            "أفلام": "fa-film",
+            "أماكن": "fa-plane-departure",
+            "شخصيات": "fa-user-tie",
+            "أكلات": "fa-utensils",
+            "حيوانات": "fa-paw",
+            "ألعاب": "fa-gamepad"
+        };
+        
+        // العناصر الصوتية
+        const beepSound = document.getElementById("beep-sound");
+        const winSound = document.getElementById("win-sound");
+        const loseSound = document.getElementById("lose-sound");
+
+        function playSound(sound) {
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log('Audio error:', e));
+        }
+
+        // التنقل بين الشاشات
+        function switchScreen(toId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(toId).classList.add('active');
+        }
+
+        function goBack(toId) {
+            switchScreen(toId);
+        }
+
+        // توليد الفئات
+        function generateCategoryOptions() {
+            const container = document.getElementById("category-options");
+            container.innerHTML = "";
+            for (let cat in categories) {
+                let div = document.createElement("div");
+                div.className = "category-item";
+                div.innerHTML = `
+                    <i class="fas ${categoryIcons[cat] || 'fa-star'} category-icon"></i>
+                    <span class="category-name">${cat}</span>
+                `;
+                div.onclick = () => {
+                    let items = categories[cat];
+                    chosenItem = items[Math.floor(Math.random() * items.length)];
+                    switchScreen("setup-screen");
+                };
+                container.appendChild(div);
+            }
+        }
+        generateCategoryOptions();
+
+        // إعداد عدد اللاعبين
+        document.getElementById("setup-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            numPlayers = parseInt(document.getElementById("numPlayers").value);
+            generateNameInputs();
+            switchScreen("names-screen");
+        });
+
+        function generateNameInputs() {
+            const container = document.getElementById("names-container");
+            container.innerHTML = "";
+            for(let i = 0; i < numPlayers; i++){
+                let input = document.createElement("input");
+                input.type = "text";
+                input.required = true;
+                input.placeholder = `اسم اللاعب ${i + 1}`;
+                input.id = "playerName" + i;
+                container.appendChild(input);
+            }
+        }
+
+        // بدء اللعبة (حفظ الأسماء)
+        document.getElementById("names-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            players = [];
+            for(let i = 0; i < numPlayers; i++){
+                let name = document.getElementById("playerName" + i).value.trim();
+                if(!name) return;
+                players.push(name);
+                if (scoreboard[name] === undefined) scoreboard[name] = 0;
+            }
+            startRound();
+        });
+
+        function startRound() {
+            liarIndex = Math.floor(Math.random() * numPlayers);
+            roleIndex = 0;
+            updateRoleScreen();
+            switchScreen("role-screen");
+        }
+
+        // شاشة الأدوار
+        function updateRoleScreen() {
+            if(roleIndex >= players.length) {
+                switchScreen("game-screen");
+                startGameTimer();
+                return;
+            }
+            document.getElementById("role-player-name").innerText = players[roleIndex];
+            
+            // إعادة تعيين البطاقة
+            document.getElementById("role-display-area").style.background = "repeating-linear-gradient(45deg, rgba(255,255,255,0.05), rgba(255,255,255,0.05) 10px, rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 20px)";
+            document.querySelector(".role-placeholder-icon").style.display = "block";
+            document.getElementById("role-secret").style.display = "none";
+            document.getElementById("reveal-role-btn").style.display = "flex";
+            document.getElementById("next-role-btn").style.display = "none";
+        }
+
+        document.getElementById("reveal-role-btn").addEventListener("click", function() {
+            let secretDiv = document.getElementById("role-secret");
+            let icon = document.querySelector(".role-placeholder-icon");
+            let card = document.getElementById("role-display-area");
+
+            icon.style.display = "none";
+            secretDiv.style.display = "block";
+            
+            if(roleIndex === liarIndex) {
+                secretDiv.innerHTML = `<span class="danger-text" style="font-size:1.5rem">أنت برا السالفة!</span><br><span style="font-size:0.9rem; color:#fff;">حاول تخدعهم 😉</span>`;
+                card.style.background = "rgba(255, 107, 107, 0.1)"; // أحمر خفيف
+            } else {
+                secretDiv.innerHTML = `<span style="font-size:0.9rem; color:#fff;">السالفة هي:</span><br><span class="highlight-text">${chosenItem}</span>`;
+                card.style.background = "rgba(0, 242, 234, 0.1)"; // أزرق خفيف
+            }
+
+            this.style.display = "none";
+            document.getElementById("next-role-btn").style.display = "flex";
+        });
+
+        document.getElementById("next-role-btn").addEventListener("click", function() {
+            roleIndex++;
+            updateRoleScreen();
+        });
+
+        document.getElementById("back-to-names-btn").addEventListener("click", function() {
+            if (confirm("إعادة توزيع الأدوار؟")) {
+                switchScreen("names-screen");
+            }
+        });
+
+        // المؤقت وإدارة الدور
+        function startGameTimer() {
+            timeRemaining = 120;
+            currentTurnIndex = 0;
+            document.getElementById("go-to-vote-btn").style.display = "flex";
+            document.getElementById("next-turn-btn").style.display = "flex";
+            document.getElementById("add-time-btn").style.display = "flex";
+            updateTurnInfo();
+            
+            clearInterval(gameTimer);
+            updateTimerDisplay();
+            
+            gameTimer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 10 && timeRemaining > 0) {
+                    playSound(beepSound);
+                    document.querySelector('.timer-circle').style.borderColor = 'var(--accent)';
+                }
+                if (timeRemaining <= 0) {
+                    clearInterval(gameTimer);
+                    endGameInterrogation();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            let minutes = Math.floor(timeRemaining / 60);
+            let seconds = timeRemaining % 60;
+            document.getElementById("timer").innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        function updateTurnInfo() {
+            const askerIndex = currentTurnIndex % players.length;
+            const targetIndex = (currentTurnIndex + 1) % players.length;
+            document.getElementById("turn-info").innerHTML = `<span class="highlight-text">${players[askerIndex]}</span> يسأل <span class="highlight-text">${players[targetIndex]}</span>`;
+        }
+
+        document.getElementById("next-turn-btn").addEventListener("click", function() {
+            currentTurnIndex++;
+            updateTurnInfo();
+        });
+
+        document.getElementById("add-time-btn").addEventListener("click", function() {
+            timeRemaining += 30;
+            updateTimerDisplay();
+            this.style.display = "none";
+        });
+
+        function endGameInterrogation() {
+            document.getElementById("next-turn-btn").style.display = "none";
+            document.getElementById("add-time-btn").style.display = "none";
+            document.getElementById("turn-info").innerText = "انتهى الوقت! حان وقت التصويت.";
+            document.querySelector('.timer-circle').style.borderColor = 'var(--glass-border)';
+        }
+
+        document.getElementById("go-to-vote-btn").addEventListener("click", function() {
+            clearInterval(gameTimer);
+            startVotingProcess();
+        });
+
+        // التصويت
+        function startVotingProcess() {
+            votingPlayerIndex = 0;
+            votes = {};
+            displayVotingScreen();
+            switchScreen("vote-collecting-screen");
+        }
+
+        function displayVotingScreen() {
+            if (votingPlayerIndex >= players.length) {
+                tallyVotes();
+                return;
+            }
+
+            document.getElementById("voting-player-name").innerText = players[votingPlayerIndex];
+            
+            let voteDiv = document.getElementById("vote-options-collect");
+            voteDiv.innerHTML = "";
+            players.forEach((player, index) => {
+                if (index !== votingPlayerIndex) {
+                    let label = document.createElement("label");
+                    label.className = "vote-option";
+                    label.innerHTML = `<span>${player}</span> <input type="radio" name="vote" value="${index}">`;
+                    
+                    // تحسين تفاعلي: إضافة كلاس عند الاختيار
+                    label.onclick = () => {
+                        document.querySelectorAll('.vote-option').forEach(el => el.classList.remove('selected'));
+                        label.classList.add('selected');
+                        label.querySelector('input').checked = true;
+                    };
+                    
+                    voteDiv.appendChild(label);
+                }
+            });
+        }
+
+        document.getElementById("voting-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let voteInput = document.querySelector('#vote-options-collect input[name="vote"]:checked');
+            if(!voteInput) {
+                alert("لازم تختار واحد!");
+                return;
+            }
+            let votedIndex = parseInt(voteInput.value);
+            let votedPlayerName = players[votedIndex];
+            votes[votedPlayerName] = (votes[votedPlayerName] || 0) + 1;
+
+            votingPlayerIndex++;
+            displayVotingScreen();
+        });
+
+        // النتائج
+        function tallyVotes() {
+            let maxVotes = 0;
+            let mostVotedPlayer = null;
+            let tie = false;
+            
+            for (const player in votes) {
+                if (votes[player] > maxVotes) {
+                    maxVotes = votes[player];
+                    mostVotedPlayer = player;
+                    tie = false;
+                } else if (votes[player] === maxVotes) {
+                    tie = true;
+                }
+            }
+
+            let resultMsg = "";
+            let resultColor = "";
+
+            if (mostVotedPlayer === players[liarIndex] && !tie) {
+                resultMsg = `كفو عليكم! كشفتوا <span class="danger-text">${players[liarIndex]}</span>`;
+                resultColor = "var(--primary)";
+                players.forEach((player, idx) => {
+                    if(idx !== liarIndex) scoreboard[player] += 100;
+                });
+                playSound(winSound);
+            } else {
+                resultMsg = `أفاا.. ضحك عليكم <span class="danger-text">${players[liarIndex]}</span> وفاز!`;
+                resultColor = "var(--accent)";
+                scoreboard[players[liarIndex]] += 200;
+                playSound(loseSound);
+            }
+
+            let finalHtml = `
+                <div style="font-size:3rem; margin-bottom:10px;">${mostVotedPlayer === players[liarIndex] ? '🕵️‍♂️🚫' : '😎🏆'}</div>
+                <h3 style="color:${resultColor}; font-size:1.5rem;">${resultMsg}</h3>
+                <p style="color:var(--text-secondary); margin-top:5px;">السالفة كانت: <span style="color:#fff">${chosenItem}</span></p>
+            `;
+
+            document.getElementById("result-message").innerHTML = finalHtml;
+            updateScoreboardUI();
+            switchScreen("result-screen");
+        }
+
+        function updateScoreboardUI() {
+            let boardContent = document.getElementById("score-content");
+            boardContent.innerHTML = "";
+            let sortedPlayers = Object.keys(scoreboard).sort((a, b) => scoreboard[b] - scoreboard[a]);
+            
+            sortedPlayers.forEach(name => {
+                let div = document.createElement("div");
+                div.className = "scoreboard-item";
+                div.innerHTML = `<span>${name}</span> <span class="score-val">${scoreboard[name]}</span>`;
+                boardContent.appendChild(div);
+            });
+        }
+
+        document.getElementById("next-round-btn").addEventListener("click", function() {
+            round++;
+            // اختيار فئة وسالفة جديدة عشوائياً
+            let categoriesKeys = Object.keys(categories);
+            let randomCategory = categoriesKeys[Math.floor(Math.random() * categoriesKeys.length)];
+            let items = categories[randomCategory];
+            chosenItem = items[Math.floor(Math.random() * items.length)];
+            
+            startRound();
+        });
+
+        document.getElementById("restart-btn").addEventListener("click", function() {
+            if(confirm('تبي تنهي اللعبة وترجع للبداية؟')) {
+                location.reload();
+            }
+        });
+
+    </script>
+</body>
+</html>

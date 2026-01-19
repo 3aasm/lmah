@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lmah - ل͛م͛ه͛ | X O</title>
+    <!-- خط Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- المتغيرات والتصميم الزجاجي المطابق لـ index.html --- */
+        :root {
+            /* الألوان الأساسية - الوضع الداكن الافتراضي */
+            --primary: #00f2ea;
+            --primary-dim: rgba(0, 242, 234, 0.1);
+            --accent: #ff0050;
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.2);
+            --text-main: #ffffff;
+            --text-secondary: #a0a0c0;
+            --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --radius-main: 24px;
+            --radius-sm: 12px;
+            --header-height: 70px;
+            
+            /* الألوان المخصصة لـ X و O */
+            --x-color: #ff6b6b;
+            --o-color: #00f2ea;
+            --win-color: #10b981;
+            --lose-color: #ef4444;
+            --draw-color: #f59e0b;
+        }
+
+        body.light-mode {
+            --primary: #4f46e5;
+            --primary-dim: rgba(79, 70, 229, 0.1);
+            --accent: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-highlight: rgba(255, 255, 255, 0.8);
+            --text-main: #1f2937;
+            --text-secondary: #6b7280;
+            --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --x-color: #ef4444;
+            --o-color: #4f46e5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+            padding: 20px;
+        }
+
+        /* --- إطار الهاتف (حاوية التطبيق) --- */
+        .app-frame {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        /* جعل التطبيق ملء الشاشة على الجوال */
+        @media (max-width: 480px) {
+            .app-frame {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                border: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+
+        /* --- الرأس (Header) --- */
+        .app-header {
+            padding: 15px 20px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(92, 224, 199, 0.3);
+        }
+
+        .header-actions button {
+            background: var(--glass-highlight);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .header-actions button:hover {
+            background: var(--primary);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(92, 224, 199, 0.4);
+        }
+
+        /* --- المحتوى الرئيسي --- */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px;
+            padding-bottom: 20px;
+            scroll-behavior: smooth;
+        }
+        
+        /* إخفاء شريط التمرير */
+        .app-content::-webkit-scrollbar { display: none; }
+        .app-content { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* --- لوحة النتائج --- */
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+            background: rgba(0,0,0,0.05);
+        }
+
+        .score-item.active {
+            background: var(--primary-dim);
+            border: 1px solid var(--primary);
+            transform: scale(1.05);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .score-item.active .score-value {
+            color: var(--primary);
+        }
+
+        .timer-section .score-value {
+            color: var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* --- حالة اللعبة --- */
+        .game-status {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--glass-bg);
+            border-radius: var(--radius-main);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- لوحة اللعبة --- */
+        .board-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .board {
+            display: grid;
+            gap: 8px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-main);
+            padding: 15px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .board.size-3x3 {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 300px;
+        }
+
+        .board.size-4x4 {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 350px;
+        }
+
+        .board.size-5x5 {
+            grid-template-columns: repeat(5, 1fr);
+            max-width: 400px;
+        }
+
+        .cell {
+            width: 70px;
+            height: 70px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: var(--radius-sm);
+            background: rgba(0,0,0,0.05);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        @media (max-width: 480px) {
+            .cell {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+            .board.size-3x3 { max-width: 260px; }
+            .board.size-4x4 { max-width: 300px; }
+            .board.size-5x5 { max-width: 340px; }
+        }
+
+        .cell:hover:not(.taken) {
+            transform: translateY(-5px) scale(1.05);
+            background: var(--glass-highlight);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* علامة X */
+        .cell.x-symbol::before {
+            content: '✕';
+            color: var(--x-color);
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* علامة O */
+        .cell.o-symbol::before {
+            content: '○';
+            color: var(--o-color);
+            text-shadow: 0 0 15px rgba(0, 242, 234, 0.5);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cell.winning {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--win-color);
+            animation: winAnimation 1s ease-in-out infinite alternate;
+        }
+
+        /* --- أزرار التحكم --- */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-secondary {
+            background: var(--glass-highlight);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #00e0d8;
+            box-shadow: 0 5px 15px rgba(92, 224, 199, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-bg);
+        }
+
+        .btn-icon {
+            background: transparent;
+            color: var(--primary);
+            width: 45px;
+            height: 45px;
+            padding: 0;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* --- النوافذ المنبثقة (Modals) --- */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: 85%;
+            max-width: 350px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 25px;
+            animation: slide-up 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        /* --- خيارات اللعبة --- */
+        .options-group {
+            margin-bottom: 20px;
+        }
+
+        .option-label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 8px;
+            background: rgba(0,0,0,0.1);
+            padding: 5px;
+            border-radius: var(--radius-sm);
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .option-btn.active {
+            background: var(--primary);
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* --- الرسوم المتحركة --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes winAnimation {
+            0%, 100% { box-shadow: 0 0 10px 2px var(--win-color); }
+            50% { box-shadow: 0 0 20px 5px var(--win-color); }
+        }
+
+        /* --- شاشات النتائج --- */
+        .result-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(10px);
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .result-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .result-overlay.win {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.8), rgba(5, 150, 105, 0.9));
+            color: white;
+        }
+
+        .result-overlay.lose {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.8), rgba(185, 28, 28, 0.9));
+            color: white;
+        }
+
+        .result-overlay.draw {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.8), rgba(217, 119, 6, 0.9));
+            color: white;
+        }
+
+        .result-message {
+            font-size: 2rem;
+            margin-top: 20px;
+            font-weight: 700;
+        }
+
+        /* --- إخفاء العناصر --- */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- إطار التطبيق -->
+    <div class="app-frame">
+        
+        <!-- الرأس -->
+        <header class="app-header">
+            <a href="index.html" class="logo-area">
+                <i class="fas fa-times" style="color: var(--primary); font-size: 1.5rem;"></i>
+                <h1>Lmah - X O</h1>
+            </a>
+            <div class="header-actions">
+                <button id="theme-btn"><i class="fas fa-moon"></i></button>
+            </div>
+        </header>
+
+        <!-- المحتوى -->
+        <main class="app-content">
+            
+            <!-- لوحة النتائج -->
+            <div class="scoreboard">
+                <div class="score-item" id="playerXScore">
+                    <div class="score-label">لاعب ✕</div>
+                    <div class="score-value" id="scoreX">0</div>
+                </div>
+                
+                <div class="score-item timer-section">
+                    <div class="score-label">الوقت المتبقي</div>
+                    <div class="score-value" id="timer">30</div>
+                </div>
+                
+                <div class="score-item" id="playerOScore">
+                    <div class="score-label">لاعب ○</div>
+                    <div class="score-value" id="scoreO">0</div>
+                </div>
+            </div>
+
+            <!-- حالة اللعبة -->
+            <div class="game-status" id="status">دور اللاعب ✕</div>
+
+            <!-- لوحة اللعبة -->
+            <div class="board-wrapper">
+                <div class="board size-3x3" id="board"></div>
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newGame()">
+                    <i class="fas fa-play"></i> لعبة جديدة
+                </button>
+                <button class="btn btn-secondary" onclick="resetScores()">
+                    <i class="fas fa-redo"></i> إعادة النتائج
+                </button>
+                <button class="btn btn-icon" id="open-options-btn">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+
+            <!-- شاشات النتائج -->
+            <div class="result-overlay win" id="winOverlay">
+                <i class="fas fa-trophy"></i>
+                <div class="result-message">لقد فزت!</div>
+            </div>
+            
+            <div class="result-overlay lose" id="lostOverlay">
+                <i class="fas fa-times-circle"></i>
+                <div class="result-message">لقد خسرت!</div>
+            </div>
+            
+            <div class="result-overlay draw" id="drawOverlay">
+                <i class="fas fa-handshake"></i>
+                <div class="result-message">تعادل!</div>
+            </div>
+
+            <!-- نافذة الإعدادات -->
+            <div class="modal-overlay" id="options-modal">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3 class="modal-title">إعدادات اللعبة</h3>
+                        <button class="modal-close" onclick="closeModal()">&times;</button>
+                    </div>
+                    
+                    <div class="options-group">
+                        <label class="option-label">وضع اللعبة:</label>
+                        <div class="option-buttons" id="mode-buttons">
+                            <button class="option-btn active" data-value="pvp">لاعب ضد لاعب</button>
+                            <button class="option-btn" data-value="bot">لاعب ضد البوت</button>
+                        </div>
+                    </div>
+                    
+                    <div class="options-group" id="difficultyContainer" style="display: none;">
+                        <label class="option-label">مستوى البوت:</label>
+                        <div class="option-buttons" id="difficulty-buttons">
+                            <button class="option-btn active" data-value="easy">سهل</button>
+                            <button class="option-btn" data-value="medium">متوسط</button>
+                            <button class="option-btn" data-value="hard">صعب</button>
+                        </div>
+                    </div>
+                    
+                    <div class="options-group">
+                        <label class="option-label">حجم اللوحة:</label>
+                        <div class="option-buttons" id="board-size-buttons">
+                            <button class="option-btn active" data-value="3">3x3</button>
+                            <button class="option-btn" data-value="4">4x4</button>
+                            <button class="option-btn" data-value="5">5x5</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="closeModal()" style="width: 100%; margin-top: 20px;">
+                        <i class="fas fa-play"></i> بدء اللعب
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /************** المتغيرات الأساسية للعبة **************/
+        let board = [];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let winningCombinationFound = null;
+        let scoreX = 0, scoreO = 0;
+        let gameMode = "pvp";
+        let botDifficulty = "easy";
+        let boardSize = 3;
+        let winLength = 3;
+        let timeLeft = 30, timerInterval;
+        
+        /************** عناصر DOM **************/
+        const boardElement = document.getElementById("board");
+        const statusElement = document.getElementById("status");
+        const modeButtons = document.getElementById("mode-buttons");
+        const difficultyButtons = document.getElementById("difficulty-buttons");
+        const difficultyContainer = document.getElementById("difficultyContainer");
+        const boardSizeButtons = document.getElementById("board-size-buttons");
+        const optionsModal = document.getElementById("options-modal");
+        const themeBtn = document.getElementById("theme-btn");
+        const openOptionsBtn = document.getElementById("open-options-btn");
+        
+        /************** نظام الثيم (Dark/Light) **************/
+        function loadTheme() {
+            const saved = localStorage.getItem('lmah_v2_data');
+            if (saved) {
+                const userData = JSON.parse(saved);
+                if (userData.theme === 'light') {
+                    applyTheme('light');
+                }
+            }
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.body.classList.remove('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+            
+            // حفظ الإعدادات
+            const saved = localStorage.getItem('lmah_v2_data');
+            if (saved) {
+                const userData = JSON.parse(saved);
+                userData.theme = newTheme;
+                localStorage.setItem('lmah_v2_data', JSON.stringify(userData));
+            }
+        });
+
+        /************** تحديث حالة اللاعب **************/
+        function updatePlayerStatus() {
+            document.getElementById('playerXScore').classList.remove('active');
+            document.getElementById('playerOScore').classList.remove('active');
+            
+            if (currentPlayer === 'X') {
+                document.getElementById('playerXScore').classList.add('active');
+                statusElement.textContent = "دور اللاعب ✕";
+            } else {
+                document.getElementById('playerOScore').classList.add('active');
+                statusElement.textContent = "دور اللاعب ○";
+            }
+        }
+        
+        /************** المؤقت **************/
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30;
+            document.getElementById('timer').textContent = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+        
+        function handleTimeout() {
+            gameActive = false;
+            statusElement.textContent = "انتهى الوقت!";
+            if (currentPlayer === 'X') {
+                scoreO++;
+            } else {
+                scoreX++;
+            }
+            updateScoreDisplay();
+            setTimeout(newGame, 2000);
+        }
+        
+        /************** عرض اللوحة **************/
+        function renderBoard() {
+            boardElement.innerHTML = '';
+            boardElement.className = 'board';
+            boardElement.classList.add(`size-${boardSize}x${boardSize}`);
+            
+            for (let i = 0; i < boardSize * boardSize; i++) {
+                const cellElement = document.createElement("div");
+                cellElement.classList.add("cell");
+                
+                if (board[i] === 'X') {
+                    cellElement.classList.add('x-symbol');
+                } else if (board[i] === 'O') {
+                    cellElement.classList.add('o-symbol');
+                }
+
+                if (winningCombinationFound && winningCombinationFound.includes(i)) {
+                    cellElement.classList.add("winning");
+                }
+                cellElement.addEventListener("click", () => cellClicked(i));
+                if (board[i] !== '') cellElement.classList.add("taken");
+                boardElement.appendChild(cellElement);
+            }
+        }
+        
+        /************** النقر على الخلية **************/
+        function cellClicked(index) {
+            if (board[index] !== '' || !gameActive) return;
+            if (gameMode === "bot" && currentPlayer !== 'X') return;
+            
+            board[index] = currentPlayer;
+            playClickSound();
+            checkWinner();
+            renderBoard();
+            
+            if (gameActive) {
+                currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+                updatePlayerStatus();
+                startTimer();
+                if (gameMode === "bot" && currentPlayer === 'O') {
+                    statusElement.textContent = "دور البوت...";
+                    setTimeout(botMove, 700);
+                }
+            }
+        }
+        
+        /************** التحقق من الفائز **************/
+        function checkWinner() {
+            const winningCombinations = generateWinningCombinations(boardSize, winLength);
+            for (let combination of winningCombinations) {
+                const symbols = combination.map(i => board[i]);
+                if (symbols.every(symbol => symbol !== '' && symbol === symbols[0])) {
+                    gameActive = false;
+                    winningCombinationFound = combination;
+                    statusElement.textContent = `الفائز هو ${symbols[0] === 'X' ? '✕' : '○'}!`;
+                    updateScore(symbols[0]);
+                    if (gameMode === "bot") {
+                        if (symbols[0] === 'X') setTimeout(showWinAnimation, 500);
+                        else setTimeout(showLostAnimation, 500);
+                    }
+                    setTimeout(newGame, 3000);
+                    return;
+                }
+            }
+            if (!board.includes('')) {
+                gameActive = false;
+                statusElement.textContent = "التعادل!";
+                showDrawAnimation();
+                setTimeout(newGame, 3000);
+            }
+        }
+
+        function generateWinningCombinations(size, length) {
+            const combinations = [];
+            // الصفوف
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j <= size - length; j++) {
+                    const combo = [];
+                    for (let k = 0; k < length; k++) {
+                        combo.push(i * size + j + k);
+                    }
+                    combinations.push(combo);
+                }
+            }
+            // الأعمدة
+            for (let i = 0; i <= size - length; i++) {
+                for (let j = 0; j < size; j++) {
+                    const combo = [];
+                    for (let k = 0; k < length; k++) {
+                        combo.push((i + k) * size + j);
+                    }
+                    combinations.push(combo);
+                }
+            }
+            // القطر الرئيسي (من أعلى اليسار إلى أسفل اليمين)
+            for (let i = 0; i <= size - length; i++) {
+                for (let j = 0; j <= size - length; j++) {
+                    const combo = [];
+                    for (let k = 0; k < length; k++) {
+                        combo.push((i + k) * size + j + k);
+                    }
+                    combinations.push(combo);
+                }
+            }
+            // القطر الثانوي (من أعلى اليمين إلى أسفل اليسار)
+            for (let i = 0; i <= size - length; i++) {
+                for (let j = length - 1; j < size; j++) {
+                    const combo = [];
+                    for (let k = 0; k < length; k++) {
+                        combo.push((i + k) * size + j - k);
+                    }
+                    combinations.push(combo);
+                }
+            }
+            return combinations;
+        }
+        
+        /************** تحديث النتائج **************/
+        function updateScore(winner) {
+            if (winner === 'X') scoreX++;
+            else if (winner === 'O') scoreO++;
+            updateScoreDisplay();
+            localStorage.setItem('ticTacToeScores', JSON.stringify({ X: scoreX, O: scoreO }));
+        }
+        
+        function updateScoreDisplay() {
+            document.getElementById("scoreX").textContent = scoreX;
+            document.getElementById("scoreO").textContent = scoreO;
+        }
+
+        /************** الحصول على الخيار المحدد **************/
+        function getSelectedOption(groupElement) {
+            const activeBtn = groupElement.querySelector('.option-btn.active');
+            return activeBtn ? activeBtn.dataset.value : null;
+        }
+
+        /************** لعبة جديدة **************/
+        function newGame() {
+            clearInterval(timerInterval);
+            
+            gameMode = getSelectedOption(modeButtons);
+            botDifficulty = getSelectedOption(difficultyButtons);
+            boardSize = parseInt(getSelectedOption(boardSizeButtons));
+            winLength = boardSize === 3 ? 3 : (boardSize === 4 ? 4 : 5);
+            
+            board = Array(boardSize * boardSize).fill('');
+            currentPlayer = 'X';
+            gameActive = true;
+            winningCombinationFound = null;
+            renderBoard();
+            updatePlayerStatus();
+            startTimer();
+            
+            if (gameMode === "bot" && currentPlayer === 'O') {
+                statusElement.textContent = "دور البوت...";
+                setTimeout(botMove, 700);
+            }
+        }
+        
+        /************** إعادة تعيين النتائج **************/
+        function resetScores() {
+            scoreX = scoreO = 0;
+            updateScoreDisplay();
+            localStorage.removeItem('ticTacToeScores');
+            newGame();
+        }
+        
+        /************** حركة البوت **************/
+        function botMove() {
+            if (!gameActive) return;
+            let move;
+            if (botDifficulty === 'easy') {
+                move = getRandomMove();
+            } else if (botDifficulty === 'medium') {
+                move = mediumBotMove();
+            } else if (botDifficulty === 'hard') {
+                move = bestMove();
+            }
+            
+            if (move !== undefined) {
+                board[move] = 'O';
+                playClickSound();
+                checkWinner();
+                renderBoard();
+                if (gameActive) {
+                    currentPlayer = 'X';
+                    updatePlayerStatus();
+                    startTimer();
+                }
+            }
+        }
+        
+        function getRandomMove() {
+            const moves = getAvailableMoves();
+            return moves[Math.floor(Math.random() * moves.length)];
+        }
+
+        function getAvailableMoves(bd = board) {
+            return bd.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+        }
+        
+        function mediumBotMove() {
+            const moves = getAvailableMoves();
+            // التحقق إذا كان البوت يمكنه الفوز في الحركة التالية
+            for (let idx of moves) {
+                board[idx] = 'O';
+                if (checkWinnerForBoard(board) === 'O') {
+                    board[idx] = '';
+                    return idx;
+                }
+                board[idx] = '';
+            }
+            // التحقق إذا كان اللاعب يمكنه الفوز وحظره
+            for (let idx of moves) {
+                board[idx] = 'X';
+                if (checkWinnerForBoard(board) === 'X') {
+                    board[idx] = '';
+                    return idx;
+                }
+                board[idx] = '';
+            }
+            // اختر المركز أو أحد الزوايا
+            const center = Math.floor(board.length / 2);
+            if (board[center] === '') return center;
+            const corners = [0, boardSize - 1, board.length - boardSize, board.length - 1].filter(idx => board[idx] === '');
+            if (corners.length > 0) return corners[Math.floor(Math.random() * corners.length)];
+            // اختر أي حركة متاحة
+            return getRandomMove();
+        }
+        
+        function bestMove() {
+            let bestScore = -Infinity;
+            let move;
+            const moves = getAvailableMoves();
+            for (let idx of moves) {
+                board[idx] = 'O';
+                let score = minimax(board, 0, false);
+                board[idx] = '';
+                if (score > bestScore) {
+                    bestScore = score;
+                    move = idx;
+                }
+            }
+            return move;
+        }
+        
+        function minimax(bd, depth, isMaximizing) {
+            const result = checkWinnerForBoard(bd);
+            if (result !== null) {
+                if (result === 'O') return 10 - depth;
+                else if (result === 'X') return depth - 10;
+                else return 0; // تعادل
+            }
+            
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let idx of getAvailableMoves(bd)) {
+                    bd[idx] = 'O';
+                    let score = minimax(bd, depth + 1, false);
+                    bd[idx] = '';
+                    bestScore = Math.max(score, bestScore);
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let idx of getAvailableMoves(bd)) {
+                    bd[idx] = 'X';
+                    let score = minimax(bd, depth + 1, true);
+                    bd[idx] = '';
+                    bestScore = Math.min(score, bestScore);
+                }
+                return bestScore;
+            }
+        }
+        
+        function checkWinnerForBoard(bd) {
+            const winningCombinations = generateWinningCombinations(boardSize, winLength);
+            for (let combination of winningCombinations) {
+                const symbols = combination.map(i => bd[i]);
+                if (symbols.every(symbol => symbol !== '' && symbol === symbols[0])) {
+                    return symbols[0];
+                }
+            }
+            if (!bd.includes('')) return 'draw';
+            return null;
+        }
+        
+        /************** الرسوم المتحركة للنتائج **************/
+        function showLostAnimation() {
+            playLoseSound();
+            document.getElementById("lostOverlay").classList.add("active");
+            setTimeout(() => document.getElementById("lostOverlay").classList.remove("active"), 2000);
+        }
+        
+        function showWinAnimation() {
+            playWinSound();
+            document.getElementById("winOverlay").classList.add("active");
+            setTimeout(() => document.getElementById("winOverlay").classList.remove("active"), 2000);
+        }
+        
+        function showDrawAnimation() {
+            playDrawSound();
+            document.getElementById("drawOverlay").classList.add("active");
+            setTimeout(() => document.getElementById("drawOverlay").classList.remove("active"), 2000);
+        }
+
+        /************** تبديل صعوبة البوت **************/
+        function toggleDifficulty() {
+            const mode = getSelectedOption(modeButtons);
+            if (mode === "bot") {
+                difficultyContainer.style.display = "block";
+            } else {
+                difficultyContainer.style.display = "none";
+            }
+        }
+        
+        /************** إعداد أزرار الخيارات **************/
+        function setupOptionButtons(groupElement) {
+            groupElement.querySelectorAll('.option-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    groupElement.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    if (groupElement.id === 'mode-buttons') {
+                        toggleDifficulty();
+                    }
+                });
+            });
+        }
+
+        /************** النوافذ المنبثقة **************/
+        function openModal() {
+            optionsModal.classList.add("active");
+        }
+
+        function closeModal() {
+            optionsModal.classList.remove("active");
+            newGame();
+        }
+
+        /************** الأصوات **************/
+        function playClickSound() {
+            // صوت بسيط باستخدام Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                console.log("Web Audio API غير مدعوم");
+            }
+        }
+        
+        function playWinSound() {
+            // صوت الفوز
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log("Web Audio API غير مدعوم");
+            }
+        }
+        
+        function playLoseSound() {
+            // صوت الخسارة
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(392.00, audioContext.currentTime); // G4
+                oscillator.frequency.setValueAtTime(349.23, audioContext.currentTime + 0.1); // F4
+                oscillator.frequency.setValueAtTime(293.66, audioContext.currentTime + 0.2); // D4
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log("Web Audio API غير مدعوم");
+            }
+        }
+        
+        function playDrawSound() {
+            // صوت التعادل
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(440.00, audioContext.currentTime); // A4
+                oscillator.frequency.setValueAtTime(440.00, audioContext.currentTime + 0.2); // A4
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            } catch (e) {
+                console.log("Web Audio API غير مدعوم");
+            }
+        }
+
+        /************** تهيئة اللعبة **************/
+        window.addEventListener('load', () => {
+            // تحميل النتائج المحفوظة
+            const savedScores = JSON.parse(localStorage.getItem('ticTacToeScores'));
+            if (savedScores) {
+                scoreX = savedScores.X || 0;
+                scoreO = savedScores.O || 0;
+                updateScoreDisplay();
+            }
+            
+            // إعداد أزرار الخيارات
+            setupOptionButtons(modeButtons);
+            setupOptionButtons(difficultyButtons);
+            setupOptionButtons(boardSizeButtons);
+            toggleDifficulty();
+            
+            // ربط الأحداث
+            openOptionsBtn.addEventListener('click', openModal);
+            
+            // تحميل الثيم
+            loadTheme();
+            
+            // بدء لعبة جديدة
+            newGame();
+        });
+    </script>
+</body>
+</html>

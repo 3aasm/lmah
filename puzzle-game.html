@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lmah - ل͛م͛ه͛ | ألغاز</title>
+    <!-- خط Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- المتغيرات والتصميم الزجاجي المطابق لـ index.html --- */
+        :root {
+            /* الألوان الأساسية - الوضع الداكن الافتراضي */
+            --primary: #00f2ea;
+            --primary-dim: rgba(0, 242, 234, 0.1);
+            --accent: #ff0050;
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.2);
+            --text-main: #ffffff;
+            --text-secondary: #a0a0c0;
+            --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --radius-main: 24px;
+            --radius-sm: 12px;
+            --header-height: 70px;
+            --nav-height: 70px;
+        }
+
+        body.light-mode {
+            --primary: #4f46e5;
+            --primary-dim: rgba(79, 70, 229, 0.1);
+            --accent: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-highlight: rgba(255, 255, 255, 0.8);
+            --text-main: #1f2937;
+            --text-secondary: #6b7280;
+            --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+            padding: 20px;
+        }
+
+        /* --- إطار الهاتف (حاوية التطبيق) --- */
+        .app-frame {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        /* جعل التطبيق ملء الشاشة على الجوال */
+        @media (max-width: 480px) {
+            .app-frame {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                border: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+
+        /* --- الرأس (Header) --- */
+        .app-header {
+            padding: 15px 20px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(92, 224, 199, 0.3);
+        }
+
+        .header-actions button {
+            background: var(--glass-highlight);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        .header-actions button:hover {
+            background: var(--primary);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(92, 224, 199, 0.4);
+        }
+
+        /* --- المحتوى الرئيسي --- */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px;
+            padding-bottom: 20px;
+            scroll-behavior: smooth;
+        }
+        
+        /* إخفاء شريط التمرير */
+        .app-content::-webkit-scrollbar { display: none; }
+        .app-content { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* --- شاشات اللعبة --- */
+        .screen {
+            position: absolute;
+            inset: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: opacity 0.3s ease, transform 0.4s ease;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+        
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            position: relative;
+        }
+
+        /* العناوين */
+        .title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--primary);
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0, 242, 234, 0.3);
+        }
+
+        .sub {
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* بطاقات وشاشات اللعبة */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 20px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .question-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 25px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.4;
+            transition: var(--transition);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .question-box.highlight {
+            box-shadow: 0 0 0 2px var(--primary);
+            transform: scale(1.02);
+        }
+
+        /* خيارات الإجابة */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .option:hover:not(.disabled) {
+            transform: translateY(-2px);
+            background: var(--glass-highlight);
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            color: #dcfce7;
+            animation: correct-pulse 0.5s;
+        }
+
+        .option.wrong {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: #f59e0b;
+            color: #fef3c7;
+            animation: wrong-shake 0.5s;
+        }
+
+        .option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* زر الجلص */
+        .buzzer {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, var(--primary), #00c9c1 55%, #009a94 100%);
+            border: none;
+            outline: none;
+            cursor: pointer;
+            color: #0a0e14;
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: .5px;
+            box-shadow: 0 15px 0 #008b85, 0 20px 40px rgba(0, 242, 234, 0.4);
+            transform: translateY(0);
+            transition: transform .06s ease, box-shadow .06s ease;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 0 rgba(255,255,255,.25);
+            animation: pulse 1.8s infinite;
+        }
+
+        .buzzer:active:not(.disabled) {
+            transform: translateY(8px);
+            box-shadow: 0 7px 0 #008b85, 0 12px 25px rgba(0, 242, 234, 0.4);
+        }
+
+        .buzzer.disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        /* أزرار التحكم */
+        .btn {
+            background: var(--glass-highlight);
+            color: var(--primary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 5px 15px rgba(92, 224, 199, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            font-weight: 800;
+        }
+
+        /* شبكة الأزرار */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* إدخال الأسماء */
+        .names-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .name-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.05);
+            color: var(--text-main);
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            background: rgba(0,0,0,0.02);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* معلومات الجولة */
+        .round-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            background: var(--glass-highlight);
+            border: 1px solid var(--glass-border);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+
+        .badge.highlight {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fff;
+            animation: pulse 2s infinite;
+        }
+
+        /* شريط التقدم */
+        .progress {
+            height: 8px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), #00c9c1);
+            transition: width 0.5s ease;
+            border-radius: 999px;
+        }
+
+        /* مؤقت الجولة */
+        .timer {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: var(--primary);
+            transition: width 1s linear;
+        }
+
+        /* نافذة اختيار اللاعب */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: 85%;
+            max-width: 350px;
+            background: rgba(21, 29, 40, 0.95);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 20px;
+            animation: slide-up 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+
+        body.light-mode .modal-card {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        /* شاشة النتائج */
+        .podium {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .podium-slot {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 15px;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+        }
+
+        .podium-slot:nth-child(1) {
+            transform: scale(1.05);
+            order: 2;
+        }
+
+        .podium-slot:nth-child(2) {
+            order: 1;
+        }
+
+        .podium-slot:nth-child(3) {
+            order: 3;
+        }
+
+        .medal {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .player-name {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .player-score {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .player-score.high {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        /* طبقة الإعلانات بين الجولات */
+        .round-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(0, 242, 234, 0.14), rgba(255,0,80,.12));
+            backdrop-filter: blur(4px);
+            animation: fade .6s ease both;
+            z-index: 50;
+        }
+
+        .round-overlay.show {
+            display: grid;
+        }
+
+        .round-chip {
+            font-weight: 900;
+            font-size: 1.4rem;
+            background: rgba(2,6,23,.9);
+            border: 1px solid rgba(255,255,255,.1);
+            padding: 18px 22px;
+            border-radius: var(--radius-main);
+            box-shadow: 0 10px 40px rgba(0,0,0,.45);
+            animation: zoom-in 0.5s ease;
+            color: var(--primary);
+        }
+
+        /* الرسوم المتحركة */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoom-in {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 15px 0 #008b85, 0 20px 40px rgba(0, 242, 234, 0.4);
+            }
+            50% {
+                box-shadow: 0 15px 0 #008b85, 0 30px 60px rgba(92, 224, 199, 0.5);
+            }
+        }
+
+        @keyframes correct-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrong-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes timer-alert {
+            0%, 100% { background: var(--primary); }
+            50% { background: var(--accent); }
+        }
+
+        /* التبويبات */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.1);
+            padding: 5px;
+            border-radius: 15px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* تفاصيل إضافية */
+        details {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        details summary::after {
+            content: "›";
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        details[open] summary::after {
+            transform: rotate(90deg);
+        }
+
+        .mini {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+
+        /* النتائج الكاملة */
+        .full-results {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 15px 0;
+            padding: 10px;
+            background: var(--glass-bg);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        body.light-mode .result-row {
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- إطار التطبيق -->
+    <div class="app-frame">
+        
+        <!-- الرأس -->
+        <header class="app-header">
+            <a href="index.html" class="logo-area">
+                <i class="fas fa-puzzle-piece" style="color: var(--primary); font-size: 1.5rem;"></i>
+                <h1>Lmah - ألغاز</h1>
+            </a>
+            <div class="header-actions">
+                <button id="theme-btn"><i class="fas fa-moon"></i></button>
+            </div>
+        </header>
+
+        <!-- المحتوى -->
+        <main class="app-content">
+            
+            <!-- شاشة اختيار الفئة -->
+            <section id="intro" class="screen active">
+                <div class="glass-card" style="text-align: center;">
+                    <div class="title">🎯 لعبة الألغاز</div>
+                    <div class="sub">اختر فئة الأسئلة لبدء اللعب</div>
+                </div>
+                
+                <div class="buttons-grid">
+                    <button class="btn btn-primary" id="category-countries">
+                        <i class="fas fa-globe-asia"></i> الدول والعواصم
+                    </button>
+                    <button class="btn btn-primary" id="category-religious">
+                        <i class="fas fa-mosque"></i> أسئلة دينية
+                    </button>
+                    <button class="btn btn-primary" id="category-random">
+                        <i class="fas fa-random"></i> أسئلة عشوائية
+                    </button>
+                </div>
+                
+                <div class="glass-card">
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">🎮 كيفية اللعب</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+                        • يمكنك اللعب حتى 5 لاعبين<br>
+                        • ستلعب 10 جولات<br>
+                        • اللاعب الذي يضغط على زر الجلص أولاً يحصل على فرصة الإجابة<br>
+                        • كل إجابة صحيحة = نقطة واحدة
+                    </p>
+                </div>
+            </section>
+            
+            <!-- شاشة إعداد اللاعبين -->
+            <section id="start" class="screen">
+                <div class="glass-card">
+                    <div class="title">👥 إعداد اللاعبين</div>
+                    <div class="sub">أدخل أسماء اللاعبين ثم اضغط <b>ابدأ</b></div>
+                </div>
+
+                <div class="names-container" id="names"></div>
+                
+                <button class="btn" id="addPlayer">
+                    <i class="fas fa-plus"></i> إضافة لاعب
+                </button>
+
+                <details>
+                    <summary>
+                        <i class="fas fa-file-import"></i> (اختياري) استيراد أسئلة مخصصة
+                    </summary>
+                    <div class="mini">
+                        اكتب كل سؤال في سطر بصيغة:<br>
+                        <b>السؤال | خيار1 | خيار2 | خيار3 | رقم_الخيار_الصحيح</b><br>
+                        مثال: العاصمة السعودية؟ | جدة | الرياض | الدمام | 2
+                    </div>
+                    <textarea id="customQs" rows="5" placeholder="العاصمة السعودية؟ | جدة | الرياض | الدمام | 2"></textarea>
+                    <button class="btn" id="loadCustom" style="margin-top: 10px;">
+                        <i class="fas fa-upload"></i> تحميل الأسئلة
+                    </button>
+                </details>
+
+                <button class="btn btn-primary" id="startGame" style="margin-top: auto;">
+                    <i class="fas fa-play"></i> ابدأ اللعب
+                </button>
+            </section>
+
+            <!-- شاشة اللعب -->
+            <section id="game" class="screen">
+                <div class="round-info">
+                    <div class="badge" id="roundLabel">الجولة 1 / 10</div>
+                    <div class="badge" id="turnInfo">—</div>
+                </div>
+
+                <div class="timer" id="timer">
+                    <div class="timer-bar" id="timerBar"></div>
+                </div>
+
+                <div class="question-box" id="questionBox">…</div>
+                
+                <div class="options" id="options"></div>
+
+                <div class="center">
+                    <button class="buzzer" id="buzzer">الجلص</button>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: auto;">
+                    <button class="btn" id="skip" style="flex: 1;">
+                        <i class="fas fa-forward"></i> تخطي
+                    </button>
+                    <button class="btn" id="next" disabled style="flex: 1;">
+                        <i class="fas fa-arrow-right"></i> التالي
+                    </button>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar" id="bar"></div>
+                </div>
+
+                <div class="round-overlay" id="overlay">
+                    <div class="round-chip" id="overlayText">الجولة الأولى</div>
+                </div>
+
+                <div class="modal-overlay" id="playerModal">
+                    <div class="modal-card">
+                        <h3 style="color: var(--primary); margin-bottom: 15px; text-align: center;">من الذي ضغط أولاً؟</h3>
+                        <div class="players-grid" id="playersGrid"></div>
+                        <button class="btn" id="cancelModal" style="margin-top: 10px; width: 100%;">
+                            <i class="fas fa-times"></i> إلغاء
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- شاشة النتائج -->
+            <section id="results" class="screen">
+                <div class="glass-card" style="text-align: center;">
+                    <div class="title">🏆 النتائج النهائية</div>
+                    <div class="sub">ترتيب أفضل ثلاثة لاعبين</div>
+                </div>
+
+                <div class="podium" id="podium"></div>
+
+                <div class="glass-card">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">النتائج الكاملة:</h4>
+                    <div class="full-results" id="fullResults"></div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: auto;">
+                    <button class="btn btn-primary" id="restart" style="flex: 1;">
+                        <i class="fas fa-redo"></i> لعب من جديد
+                    </button>
+                    <button class="btn" id="editNames" style="flex: 1;">
+                        <i class="fas fa-edit"></i> تعديل الأسماء
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /************** بيانات الأسئلة **************/
+        const defaultQuestions = {
+            countries: [
+                {q:"عاصمة المملكة العربية السعودية؟", opts:["جدة","الرياض","الدمام"], correct:1},
+                {q:"أكبر محيط على الأرض؟", opts:["المحيط الأطلسي","المحيط الهادئ","المحيط الهندي"], correct:1},
+                {q:"عاصمة سلطنة عُمان؟", opts:["صلالة","مسقط","نزوى"], correct:1},
+                {q:"عملة دولة الإمارات العربية المتحدة؟", opts:["الدرهم","الريال","الدينار"], correct:0},
+                {q:"أكبر دولة عربية من حيث المساحة؟", opts:["السعودية","الجزائر","السودان"], correct:1},
+                {q:"يحد الأردن من الشمال؟", opts:["سوريا","فلسطين","السعودية"], correct:0},
+                {q:"مؤسس جمهورية تركيا الحديثة؟", opts:["رجب طيب أردوغان","مصطفى كمال أتاتورك","سليمان ديميريل"], correct:1},
+                {q:"عاصمة اليابان؟", opts:["بكين","طوكيو","سيول"], correct:1},
+                {q:"الدولة الوحيدة التي تحد كندا من الجنوب؟", opts:["المكسيك","الولايات المتحدة الأمريكية","روسيا"], correct:1},
+                {q:"أكبر بحيرة عذبة في العالم من حيث المساحة؟", opts:["بحيرة فيكتوريا","بحيرة سوبيريور","بحيرة بايكال"], correct:1},
+                {q:"أصغر دولة مستقلة في العالم؟", opts:["موناكو","الفاتيكان","سان مارينو"], correct:1},
+                {q:"ما هو اسم الجبل الذي يفصل بين قارتي أوروبا وآسيا؟", opts:["جبال الأورال","جبال الألب","جبال الأنديز"], correct:0},
+                {q:"أصغر دولة عربية من حيث المساحة؟", opts:["جزر القمر","البحرين","لبنان"], correct:1},
+                {q:"ما هي عاصمة أستراليا؟", opts:["سيدني","ملبورن","كانبرا"], correct:2},
+                {q:"يطلق على جبال الأنديز اسم 'سلسلة جبال'؟", opts:["أطول","أعلى","أعرض"], correct:0},
+                {q:"الدولة التي يمر بها خط الاستواء وخط جرينتش معاً؟", opts:["الجزائر","مالي","غانا"], correct:2},
+                {q:"أين يقع نهر الفولجا؟", opts:["آسيا","أوروبا","أفريقيا"], correct:1},
+                {q:"ما هي عاصمة البرازيل؟", opts:["ريو دي جانيرو","ساو باولو","برازيليا"], correct:2},
+                {q:"أطول سلسلة جبال في العالم؟", opts:["الهيمالايا","الأنديز","روكي"], correct:1},
+                {q:"كم عدد الدول العربية في قارة أفريقيا؟", opts:["10","12","11"], correct:0},
+                {q:"المدينة التي يطلق عليها 'مدينة الشمس' في لبنان؟", opts:["بيروت","طرابلس","بعلبك"], correct:2},
+                {q:"الدولة التي تعتبر مهد الحضارة الفرعونية؟", opts:["سوريا","العراق","مصر"], correct:2},
+                {q:"أكبر جزيرة في العالم من حيث المساحة؟", opts:["جرينلاند","أستراليا","مدغشقر"], correct:0},
+                {q:"أين يقع برج بيزا المائل؟", opts:["إيطاليا","فرنسا","ألمانيا"], correct:0},
+                {q:"ما هي عاصمة كندا؟", opts:["تورنتو","فانكوفر","أوتاوا"], correct:2},
+                {q:"ما هو اسم المضيق الذي يفصل بين آسيا وأفريقيا؟", opts:["مضيق هرمز","مضيق جبل طارق","مضيق باب المندب"], correct:2},
+                {q:"أين يقع الجامع الأموي؟", opts:["الممدينة المنورة","دمشق","القدس"], correct:1},
+                {q:"أي من الدول التالية لا تمتلك سواحل على البحر؟", opts:["العراق","الأردن","أفغانستان"], correct:2},
+                {q:"ما هو اسم أكبر ميناء في العالم؟", opts:["ميناء شنغهاي","ميناء سنغافورة","ميناء روتردام"], correct:0},
+                {q:"ما هي عاصمة جنوب أفريقيا؟", opts:["جوهانسبرغ","كيب تاون","بريتوريا"], correct:1},
+                {q:"أكبر دولة في العالم من حيث عدد السكان؟", opts:["الهند","الصين","الولايات المتحدة الأمريكية"], correct:0},
+                {q:"ما هي عاصمة دولة الفلبين؟", opts:["مانيلا","كوالالمبور","هانوي"], correct:0},
+                {q:"ما هو اسم القناة التي تربط البحر الأبيض المتوسط بالبحر الأحمر؟", opts:["قناة بنما","قناة السويس","قناة كييل"], correct:1}
+            ],
+            religious: [
+                {q:"عدد أركان الإسلام؟", opts:["أربعة","خمسة","ستة"], correct:1},
+                {q:"لغة القرآن الكريم؟", opts:["العربية","العبرية","الآرامية"], correct:0},
+                {q:"ما هي أطول سورة في القرآن الكريم؟", opts:["سورة الفاتحة","سورة البقرة","سورة الإسراء"], correct:1},
+                {q:"من هو أول الخلفاء الراشدين؟", opts:["عمر بن الخطاب","عثمان بن عفان","أبو بكر الصديق"], correct:2},
+                {q:"ما هي قبلة المسلمين الأولى؟", opts:["المسجد الحرام","المسجد الأقصى","المسجد النبوي"], correct:1},
+                {q:"ما هو اسم أول مسجد بني في الإسلام؟", opts:["مسجد قباء","المسجد النبوي","المسجد الحرام"], correct:0},
+                {q:"كم عدد الصلوات المفروضة في اليوم والليلة؟", opts:["ثلاث","أربع","خمس"], correct:2},
+                {q:"أحد الأنبياء الذي أكلته الحوت؟", opts:["موسى","يوسف","يونس"], correct:2},
+                {q:"ما هو شهر الصيام عند المسلمين؟", opts:["شوال","رمضان","محرم"], correct:1},
+                {q:"ما هو يوم الحج الأكبر؟", opts:["يوم عرفة","يوم النحر","يوم التروية"], correct:1},
+                {q:"اسم السورة التي لا تبدأ بـ 'بسم الله الرحمن الرحيم'؟", opts:["التوبة","الفتح","النمل"], correct:0},
+                {q:"أحد أركان الإسلام الخمسة وهو الركن الذي لا يسقط عن الميسور؟", opts:["الصلاة","الزكاة","الصيام"], correct:0},
+                {q:"أول من أسلم من الرجال؟", opts:["عمر بن الخطاب","أبو بكر الصديق","علي بن أبي طالب"], correct:1},
+                {q:"ما هو لقب سيدنا إبراهيم عليه السلام؟", opts:["خليل الله","كليم الله","روح الله"], correct:0},
+                {q:"ما هو اسم والد الرسول صلى الله عليه وسلم؟", opts:["عبد المطلب","أبو طالب","عبد الله"], correct:2},
+                {q:"من هي أول زوجات الرسول صلى الله عليه وسلم؟", opts:["عائشة","خديجة","حفصة"], correct:1},
+                {q:"كم عدد الأيام التي قضاها يونس في بطن الحوت؟", opts:["يوم واحد","ثلاثة أيام","لم يحدد في القرآن"], correct:2},
+                {q:"ما هي السورة التي يطلق عليها 'قلب القرآن'؟", opts:["الرحمن","يس","الملك"], correct:1},
+                {q:"ما هو اسم الغزوة التي وقعت في رمضان؟", opts:["أحد","بدر","الخندق"], correct:1},
+                {q:"ما هو اسم الشجرة المذكورة في القرآن الكريم والتي تخرج في أصل الجحيم؟", opts:["الزقوم","السدرة","النبق"], correct:0},
+                {q:"ما هو آخر الأنبياء والرسل؟", opts:["عيسى","موسى","محمد"], correct:2},
+                {q:"ما اسم الصحابي الذي اهتز لموته عرش الرحمن؟", opts:["حمزة بن عبد المطلب","سعد بن معاذ","أبو بكر الصديق"], correct:1},
+                {q:"ما هو الشهر الهجري الذي يأتي بعد شهر رمضان؟", opts:["شوال","ذو الحجة","محرم"], correct:0},
+                {q:"أين ولد الرسول صلى الله عليه وسلم؟", opts:["المدينة المنورة","مكة المكرمة","الطائف"], correct:1},
+                {q:"ما هي السورة التي تعادل قراءتها ثلث القرآن؟", opts:["سورة الفاتحة","سورة الإخلاص","سورة الكافرون"], correct:1},
+                {q:"ما هو ثاني أركان الإسلام بعد الشهادتين؟", opts:["الصلاة","الزكاة","الصيام"], correct:0},
+                {q:"كم عدد أجزاء القرآن الكريم؟", opts:["10","30","60"], correct:1},
+                {q:"في أي عام هجري كانت غزوة بدر الكبرى؟", opts:["1 هـ","2 هـ","3 هـ"], correct:1},
+                {q:"ما هي الصلاة التي ليس فيها ركوع ولا سجود؟", opts:["صلاة الجنازة","صلاة العيد","صلاة الكسوف"], correct:0},
+                {q:"ما هو اسم الملك الموكل بالنفخ في الصور؟", opts:["ميكائيل","إسرافيل","جبريل"], correct:1},
+                {q:"ما هو اسم الكتاب المقدس للديانة المسيحية؟", opts:["القرآن","التوراة","الإنجيل"], correct:2},
+                {q:"كم عدد أبواب الجنة؟", opts:["سبعة","ثمانية","تسعة"], correct:1}
+            ],
+            random: [
+                {q:"أسرع طائر في العالم؟", opts:["الصقر","النعامة","العقاب"], correct:0},
+                {q:"الكوكب الأحمر هو؟", opts:["الزهرة","المريخ","نبتون"], correct:1},
+                {q:"لغة البرمجة الخاصة بالويب للهيكل؟", opts:["CSS","HTML","Python"], correct:1},
+                {q:"مؤسس شركة مايكروسوفت؟", opts:["ستيف جوبز","إيلون ماسك","بيل غيتس"], correct:2},
+                {q:"عدد قارات العالم؟", opts:["سبع","خمس","ست"], correct:0},
+                {q:"أطول نهر في العالم (بحسب مصادر عديدة حديثًا)؟", opts:["الأمازون","النيل","اليانغتسي"], correct:0},
+                {q:"يتحول الماء إلى بخار عند الدرجة؟", opts:["50°","100°","150°"], correct:1},
+                {q:"الحيوان الذي يلقب بسفينة الصحراء؟", opts:["الحصان","الجمل","الثعلب"], correct:1},
+                {q:"أكبر قارة مساحة؟", opts:["آسيا","إفريقيا","أوروبا"], correct:0},
+                {q:"أبيض وأسود ويعيش في الصين غالبًا؟", opts:["الظبي","الباندا","اللاما"], correct:1},
+                {q:"أداة تنسيق صفحات الويب؟", opts:["HTML","CSS","SQL"], correct:1},
+                {q:"أذكى الثدييات البحرية؟", opts:["الدلفين","الحوت","فقمة"], correct:0},
+                {q:"أصغر عضو في جسم الإنسان؟", opts:["اللسان","الأذن","الرئة"], correct:1},
+                {q:"ما هو أثقل عنصر كيميائي؟", opts:["اليورانيوم","الأوزميوم","البلاتين"], correct:1},
+                {q:"ما هو العنصر الرئيسي الذي يتكون منه النجم؟", opts:["الهيدروجين","الأكسجين","النيتروجين"], correct:0},
+                {q:"أكبر صحراء في العالم؟", opts:["صحراء الربع الخالي","الصحراء الكبرى","الصحراء القطبية الجنوبية"], correct:2},
+                {q:"ما هو الشيء الذي كلما أخذت منه كبر؟", opts:["الورقة","الحفرة","الماء"], correct:1},
+                {q:"عدد أيام الأسبوع؟", opts:["6","7","8"], correct:1},
+                {q:"كم عدد ألوان قوس قزح؟", opts:["خمسة","ستة","سبعة"], correct:2},
+                {q:"ما هو عدد الكواكب في المجموعة الشمسية؟", opts:["7","8","9"], correct:1},
+                {q:"كم عدد الحروف الأبجدية العربية؟", opts:["28","29","27"], correct:0},
+                {q:"ما هو الشيء الذي يمشي ويقف وليس له أرجل؟", opts:["الساعة","الظل","السيارة"], correct:1},
+                {q:"مخترع الهاتف؟", opts:["توماس إديسون","ألكسندر غراهام بل","البرت آينشتاين"], correct:1},
+                {q:"ما هو اسم العضو المسؤول عن تصفية الدم في الجسم؟", opts:["الرئة","المعدة","الكلى"], correct:2},
+                {q:"ما هو أثقل حيوان على وجه الأرض؟", opts:["الفيل","الزرافة","الحوت الأزرق"], correct:2},
+                {q:"ما هي ألوان إشارة المرور الرئيسية؟", opts:["أحمر وأخضر","أحمر وأصفر وأخضر","أصفر وأخضر"], correct:1},
+                {q:"ما هو أطول جسر معلق في العالم؟", opts:["جسر أكاشي كايكو","جسر القرن الذهبي","جسر ريو-ناراي"], correct:0},
+                {q:"ما هو أصل الأرقام التي نستخدمها حالياً (1, 2, 3...)?", opts:["الأرقام الرومانية","الأرقام العربية","الأرقام اليونانية"], correct:1},
+                {q:"في أي قارة تقع غابة الأمازون؟", opts:["آسيا","أوروبا","أمريكا الجنوبية"], correct:2},
+                {q:"ما هو الاسم العلمي للإنسان؟", opts:["Homo sapiens","Gorilla gorilla","Pan troglodytes"], correct:0},
+                {q:"ما هو العنصر الأكثر وفرة في قشرة الأرض؟", opts:["الحديد","السيليكون","الأكسجين"], correct:2},
+                {q:"أين يوجد تمثال الحرية؟", opts:["واشنطن","نيويورك","لوس أنجلوس"], correct:1},
+                {q:"ما هو اسم العاصمة الألمانية؟", opts:["برلين","باريس","لندن"], correct:0},
+                {q:"ما هو أكبر محيط في العالم؟", opts:["المحيط الأطلسي","المحيط الهندي","المحيط الهادئ"], correct:2},
+                {q:"أي مما يلي ليس من الألوان الأساسية؟", opts:["الأحمر","الأصفر","البرتقالي"], correct:2},
+                {q:"كم عدد عظام جسم الإنسان البالغ؟", opts:["206","210","200"], correct:0},
+                {q:"ما هي الرياضة التي يطلق عليها 'ملكة الرياضات'؟", opts:["كرة القدم","ألعاب القوى","السباحة"], correct:1},
+                {q:"ما هو أكبر عضو في جسم الإنسان؟", opts:["الكبد","الجلد","القلب"], correct:1},
+                {q:"ما هو اسم الفيتامين الذي ينتجه الجسم عند التعرض لأشعة الشمس؟", opts:["فيتامين C","فيتامين D","فيتامين A"], correct:1},
+                {q:"ما هو اسم أطول نهر في العالم؟", opts:["نهر النيل","نهر الأمازون","نهر اليانغتسي"], correct:0}
+            ]
+        };
+
+        /************** حالة اللعبة **************/
+        const state = {
+            players: [], // [{name, score}]
+            currentRound: 1,
+            totalRounds: 10,
+            questions: [],
+            currentQuestionIndex: 0,
+            activePlayerIndex: null,
+            roundAnswered: false,
+            timerInterval: null,
+            timeLeft: 15,
+            isDarkMode: true
+        };
+
+        /************** عناصر DOM **************/
+        const $ = sel => document.querySelector(sel);
+        const namesBox = $('#names');
+        const introView = $('#intro');
+        const startView = $('#start');
+        const gameView = $('#game');
+        const resultsView = $('#results');
+
+        const categoryBtns = document.querySelectorAll('#intro .btn');
+        const addPlayerBtn = $('#addPlayer');
+        const startBtn = $('#startGame');
+        const editBtn = $('#editNames');
+        const restartBtn = $('#restart');
+        const themeBtn = $('#theme-btn');
+
+        const qBox = $('#questionBox');
+        const optionsBox = $('#options');
+        const buzzerBtn = $('#buzzer');
+        const roundLabel = $('#roundLabel');
+        const turnInfo = $('#turnInfo');
+        const nextBtn = $('#next');
+        const skipBtn = $('#skip');
+        const bar = $('#bar');
+        const timer = $('#timer');
+        const timerBar = $('#timerBar');
+        const fullResults = $('#fullResults');
+
+        const overlay = $('#overlay');
+        const overlayText = $('#overlayText');
+
+        const playerModal = $('#playerModal');
+        const playersGrid = $('#playersGrid');
+        const cancelModal = $('#cancelModal');
+
+        const podium = $('#podium');
+
+        /************** نظام الثيم (Dark/Light) **************/
+        function loadTheme() {
+            const saved = localStorage.getItem('lmah_v2_data');
+            if (saved) {
+                const userData = JSON.parse(saved);
+                if (userData.theme === 'light') {
+                    applyTheme('light');
+                }
+            }
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                document.body.classList.add('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                state.isDarkMode = false;
+            } else {
+                document.body.classList.remove('light-mode');
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                state.isDarkMode = true;
+            }
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const newTheme = state.isDarkMode ? 'light' : 'dark';
+            applyTheme(newTheme);
+            
+            // حفظ الإعدادات
+            const saved = localStorage.getItem('lmah_v2_data');
+            if (saved) {
+                const userData = JSON.parse(saved);
+                userData.theme = newTheme;
+                localStorage.setItem('lmah_v2_data', JSON.stringify(userData));
+            }
+        });
+
+        /************** صوت الجلص (WebAudio) **************/
+        let audioContext;
+
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.error('Web Audio API غير مدعومة في هذا المتصفح');
+            }
+        }
+
+        function beep() {
+            if (!audioContext) initAudio();
+            if (!audioContext) return;
+
+            try {
+                const o = audioContext.createOscillator();
+                const g = audioContext.createGain();
+                o.type = 'square';
+                o.frequency.value = 520;
+                g.gain.value = 0.001;
+                o.connect(g);
+                g.connect(audioContext.destination);
+                o.start();
+                const now = audioContext.currentTime;
+                g.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                o.stop(now + 0.26);
+            } catch (e) {
+                console.error('خطأ في تشغيل الصوت:', e);
+            }
+        }
+
+        /************** مؤقت الجولة **************/
+        function startTimer() {
+            state.timeLeft = 15;
+            timerBar.style.width = '100%';
+            timerBar.style.transition = 'width 1s linear';
+            timer.style.display = 'block';
+            timerBar.style.animation = 'none';
+
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                timerBar.style.width = (state.timeLeft / 15 * 100) + '%';
+
+                if (state.timeLeft <= 5) {
+                    timerBar.style.animation = 'timer-alert 1s infinite';
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    timer.style.display = 'none';
+                    if (!state.roundAnswered) {
+                        skipQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(state.timerInterval);
+            timer.style.display = 'none';
+        }
+
+        function skipQuestion() {
+            state.roundAnswered = true;
+            nextBtn.disabled = false;
+            turnInfo.textContent = 'انتهى الوقت، اضغط التالي';
+            turnInfo.classList.add('highlight');
+
+            const buttons = optionsBox.querySelectorAll('.option');
+            buttons.forEach(b => {
+                b.disabled = true;
+                b.classList.add('disabled');
+            });
+
+            const q = state.questions[state.currentQuestionIndex];
+            buttons.forEach((b, idx) => {
+                if (b.textContent === q.opts[q.correct]) {
+                    b.classList.add('correct');
+                }
+            });
+        }
+
+        /************** أدوات مساعدة **************/
+        const ordinals = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+
+        function showScreen(view){
+            introView.classList.remove('active');
+            startView.classList.remove('active');
+            gameView.classList.remove('active');
+            resultsView.classList.remove('active');
+
+            if(view === 'intro') introView.classList.add('active');
+            else if (view === 'start') startView.classList.add('active');
+            else if (view === 'game') gameView.classList.add('active');
+            else if (view === 'results') resultsView.classList.add('active');
+        }
+
+        function updateProgress(){
+            const pct = ((state.currentRound-1)/state.totalRounds)*100;
+            bar.style.width = pct+'%';
+            roundLabel.textContent = `الجولة ${state.currentRound} / ${state.totalRounds}`;
+        }
+
+        function shuffle(arr){
+            return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+        }
+
+        function nextQuestion(){
+            state.currentQuestionIndex = (state.currentQuestionIndex+1) % state.questions.length;
+        }
+
+        function setQuestion(){
+            const q = state.questions[state.currentQuestionIndex];
+            qBox.textContent = q.q;
+            qBox.classList.add('highlight');
+            setTimeout(() => qBox.classList.remove('highlight'), 500);
+
+            optionsBox.innerHTML = '';
+            const order = shuffle([0,1,2]);
+            order.forEach(i=>{
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = q.opts[i];
+                btn.onclick = () => chooseAnswer(i===q.correct, btn);
+                btn.disabled = true;
+                optionsBox.appendChild(btn);
+            });
+            state.roundAnswered = false;
+            nextBtn.disabled = true;
+            turnInfo.textContent = 'انتظر ضغط زر الجلص';
+            turnInfo.classList.remove('highlight');
+
+            buzzerBtn.disabled = false;
+            buzzerBtn.classList.remove('disabled');
+
+            timer.style.display = 'none';
+        }
+
+        function chooseAnswer(ok, btn){
+            if(state.roundAnswered) return;
+
+            stopTimer();
+
+            state.roundAnswered = true;
+            const buttons = optionsBox.querySelectorAll('.option');
+            buttons.forEach(b=>b.classList.add('disabled'));
+
+            buzzerBtn.disabled = true;
+            buzzerBtn.classList.add('disabled');
+
+            const q = state.questions[state.currentQuestionIndex];
+            buttons.forEach((b, idx)=>{
+                const isCorrect = b.textContent === q.opts[q.correct];
+                if(isCorrect) b.classList.add('correct');
+            });
+
+            if(!ok){
+                btn.classList.add('wrong');
+                turnInfo.textContent = `إجابة ${state.players[state.activePlayerIndex].name} غير صحيحة`;
+            } else {
+                state.players[state.activePlayerIndex].score += 1;
+                turnInfo.textContent = `أحسنت يا ${state.players[state.activePlayerIndex].name}! (+1)`;
+                turnInfo.classList.add('highlight');
+            }
+            nextBtn.disabled = false;
+        }
+
+        function showRoundOverlay(){
+            overlayText.textContent = `الجولة ${ordinals[state.currentRound-1] || state.currentRound}`;
+            overlay.classList.add('show');
+            setTimeout(()=> overlay.classList.remove('show'), 1100);
+        }
+
+        function openPlayerModal(){
+            playersGrid.innerHTML = '';
+            state.players.forEach((p, idx)=>{
+                const b = document.createElement('button');
+                b.className = 'btn';
+                b.textContent = p.name;
+                b.onclick = ()=>{
+                    state.activePlayerIndex = idx;
+                    turnInfo.textContent = `الدور: ${p.name}`;
+                    playerModal.classList.remove('active');
+                    optionsBox.querySelectorAll('.option').forEach(o=>o.disabled=false);
+                    startTimer();
+                };
+                playersGrid.appendChild(b);
+            });
+            playerModal.classList.add('active');
+        }
+
+        function endGame(){
+            const sorted = [...state.players].sort((a,b)=>b.score-a.score);
+            podium.innerHTML = '';
+            fullResults.innerHTML = '';
+
+            const medals = ['🥇','🥈','🥉'];
+            for(let i=0;i<3;i++){
+                const s = sorted[i];
+                const slot = document.createElement('div');
+                slot.className = 'podium-slot';
+                if(s){
+                    slot.innerHTML = `<div class="medal">${medals[i]}</div>
+                                     <div class="player-name">${s.name}</div>
+                                     <div class="player-score ${s.score > 0 ? 'high' : ''}">${s.score} نقطة</div>`;
+                }else{
+                    slot.innerHTML = `<div class="medal">—</div>
+                                     <div class="player-name">لا يوجد</div>
+                                     <div class="player-score">—</div>`;
+                }
+                podium.appendChild(slot);
+            }
+
+            sorted.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'result-row';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = `${index + 1}. ${player.name}`;
+
+                const scoreSpan = document.createElement('span');
+                scoreSpan.textContent = `${player.score} نقطة`;
+                scoreSpan.className = player.score > 0 ? 'player-score high' : 'player-score';
+
+                div.appendChild(nameSpan);
+                div.appendChild(scoreSpan);
+                fullResults.appendChild(div);
+            });
+
+            showScreen('results');
+        }
+
+        function startRound(){
+            if(state.currentRound>state.totalRounds){
+                endGame();
+                return;
+            }
+            showScreen('game');
+            updateProgress();
+            showRoundOverlay();
+
+            setTimeout(() => {
+                setQuestion();
+            }, 1200);
+        }
+
+        /************** إجراءات البداية **************/
+        function renderNameInputs(){
+            namesBox.innerHTML = '';
+            state.players.forEach((p, idx)=>{
+                const row = document.createElement('div');
+                row.className = 'name-row';
+                row.innerHTML = `<input type="text" placeholder="اسم اللاعب ${idx+1}" value="${p.name}">`;
+                const del = document.createElement('button');
+                del.className = 'btn';
+                del.innerHTML = '<i class="fas fa-trash"></i>';
+                del.onclick = ()=>{state.players.splice(idx,1); renderNameInputs(); updateAddBtn()};
+                row.appendChild(del);
+                namesBox.appendChild(row);
+                row.querySelector('input').oninput = (e)=>{p.name = e.target.value || `لاعب ${idx+1}`};
+            });
+        }
+
+        function updateAddBtn(){
+            addPlayerBtn.disabled = state.players.length >= 5;
+            addPlayerBtn.innerHTML = state.players.length >= 5 
+                ? '<i class="fas fa-ban"></i> الحد الأقصى 5 لاعبين'
+                : '<i class="fas fa-plus"></i> إضافة لاعب';
+        }
+
+        // ربط أزرار الفئات
+        categoryBtns.forEach(btn => {
+            btn.onclick = () => {
+                const category = btn.id.split('-')[1];
+                state.questions = [...defaultQuestions[category]].sort(()=>Math.random()-0.5);
+                showScreen('start');
+            };
+        });
+
+        addPlayerBtn.onclick = ()=>{
+            if(state.players.length<5){
+                state.players.push({name: `لاعب ${state.players.length+1}`, score:0});
+                renderNameInputs();
+                updateAddBtn();
+            }
+        };
+
+        startBtn.onclick = ()=>{
+            if(state.players.length<1){
+                alert('أضف لاعبًا واحدًا على الأقل!');
+                return;
+            }
+            state.currentRound = 1;
+            state.players.forEach(p=>p.score=0);
+            state.currentQuestionIndex = 0;
+            
+            const customText = $('#customQs').value.trim();
+            if(customText){
+                const lines = customText.split('\n');
+                const customQs = [];
+                for(const line of lines){
+                    const parts = line.split('|').map(p=>p.trim());
+                    if(parts.length>=5){
+                        const correct = parseInt(parts[4])-1;
+                        if(!isNaN(correct) && correct>=0 && correct<=2){
+                            customQs.push({
+                                q: parts[0],
+                                opts: parts.slice(1,4),
+                                correct: correct
+                            });
+                        }
+                    }
+                }
+                if(customQs.length>0){
+                    state.questions = customQs.sort(()=>Math.random()-0.5);
+                    alert(`تم تحميل ${customQs.length} سؤال مخصص`);
+                }
+            }
+            
+            startRound();
+        };
+
+        editBtn.onclick = ()=>{
+            showScreen('start');
+        };
+
+        restartBtn.onclick = ()=>{
+            state.currentRound = 1;
+            state.players.forEach(p=>p.score=0);
+            startRound();
+        };
+
+        buzzerBtn.onclick = ()=>{
+            beep();
+            buzzerBtn.disabled = true;
+            buzzerBtn.classList.add('disabled');
+            openPlayerModal();
+        };
+
+        nextBtn.onclick = ()=>{
+            state.currentRound++;
+            nextQuestion();
+            startRound();
+        };
+
+        skipBtn.onclick = ()=>{
+            skipQuestion();
+        };
+
+        cancelModal.onclick = ()=>{
+            playerModal.classList.remove('active');
+            buzzerBtn.disabled = false;
+            buzzerBtn.classList.remove('disabled');
+        };
+
+        // تحميل الأسئلة المخصصة
+        $('#loadCustom').onclick = () => {
+            const customText = $('#customQs').value.trim();
+            if(customText){
+                const lines = customText.split('\n');
+                const customQs = [];
+                for(const line of lines){
+                    const parts = line.split('|').map(p=>p.trim());
+                    if(parts.length>=5){
+                        const correct = parseInt(parts[4])-1;
+                        if(!isNaN(correct) && correct>=0 && correct<=2){
+                            customQs.push({
+                                q: parts[0],
+                                opts: parts.slice(1,4),
+                                correct: correct
+                            });
+                        }
+                    }
+                }
+                if(customQs.length>0){
+                    state.questions = customQs.sort(()=>Math.random()-0.5);
+                    alert(`تم تحميل ${customQs.length} سؤال مخصص`);
+                } else {
+                    alert('تنسيق الأسئلة غير صحيح. يرجى اتباع الصيغة المطلوبة.');
+                }
+            } else {
+                alert('يرجى إدخال الأسئلة أولاً.');
+            }
+        };
+
+        // تهيئة اللاعبين المبدئيين
+        state.players.push({name: 'لاعب 1', score:0});
+        renderNameInputs();
+        updateAddBtn();
+
+        // تهيئة الصوت والثيم
+        initAudio();
+        loadTheme();
+    </script>
+</body>
+</html>
